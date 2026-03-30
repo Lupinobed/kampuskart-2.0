@@ -4,9 +4,15 @@ import { createClient } from "@supabase/supabase-js";
 /* === SUPABASE CLIENT === */
 const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY
+  import.meta.env.VITE_SUPABASE_ANON_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    }
+  }
 );
-
 /* === API SERVICE === */
 const api = {
   auth: {
@@ -51,47 +57,42 @@ const api = {
       if (error) throw new Error(error.message);
       return data || [];
     },
-    async create({ title, description, price, category, location, image_url, seller_id, seller_name, seller_phone }) {
-      const { data, error } = await supabase.from("listings").insert([{
-        title, description, price, category, location, image_url,
-        seller_id, seller_name, seller_phone
-      }]).select().single();
-      if (error) throw new Error(error.message);
-      return data;
-    },
-    async update(id, fields) {
-      const { data, error } = await supabase.from("listings").update(fields).eq("id", id).select().single();
-      if (error) throw new Error(error.message);
-      return data;
-    },
-    async delete(id) {
-      const { error } = await supabase.from("listings").delete().eq("id", id);
-      if (error) throw new Error(error.message);
-    },
-    async getUserListings(userId) {
-      const { data, error } = await supabase
-        .from("listings")
-        .select("*")
-        .eq("seller_id", userId)
-        .order("created_at", { ascending: false });
-      if (error) throw new Error(error.message);
-      return data || [];
-    },
-  },
-  upload: {
-    async image(file) {
-      const ext = file.name.split(".").pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-      const { error } = await supabase.storage.from("listings").upload(fileName, file, {
-        cacheControl: "3600", upsert: false
-      });
-      if (error) throw new Error(error.message);
-      const { data } = supabase.storage.from("listings").getPublicUrl(fileName);
-      return data.publicUrl;
-    }
-  }
-};
+    async create({ title, description, price, category, location, image_url }) {
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  
+  console.log("Session:", session); // debug
+  console.log("User ID:", session?.user?.id); // debug
 
+  if (!session || !session.user) throw new Error("Not logged in");
+  
+  const profile = await api.auth.getProfile(session.user.id);
+
+  const insertData = {
+    title,
+    description,
+    price,
+    category,
+    location,
+    image_url,
+    seller_id: session.user.id,
+    seller_name: profile?.name || session.user.email.split("@")[0],
+    seller_phone: profile?.phone || null,
+  };
+
+  console.log("Inserting:", insertData); // debug
+
+  const { data, error } = await supabase
+    .from("listings")
+    .insert(insertData)
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Insert error:", error); // debug
+    throw new Error(error.message);
+  }
+  return data;
+},
 /* === CONSTANTS === */
 const CATS = [
   { id: "all", label: "All", emoji: "🛒", color: "#F97316" },
