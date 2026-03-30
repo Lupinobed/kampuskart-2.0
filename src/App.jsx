@@ -92,8 +92,37 @@ const api = {
     throw new Error(error.message);
   }
   return data;
-},
-/* === CONSTANTS === */
+    },
+    async update(id, body) {
+      const { data, error } = await supabase.from("listings").update(body).eq("id", id).select().single();
+      if (error) throw new Error(error.message);
+      return data;
+    },
+    async delete(id) {
+      const { error } = await supabase.from("listings").delete().eq("id", id);
+      if (error) throw new Error(error.message);
+    },
+    async getUserListings(userId) {
+      const { data, error } = await supabase.from("listings").select("*").eq("seller_id", userId).order("created_at", { ascending: false });
+      if (error) throw new Error(error.message);
+      return data || [];
+    }
+  },
+
+  upload: {
+    async image(file) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Not authenticated");
+      const ext = file.name.split(".").pop();
+      const filename = `${session.user.id}/${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from("listings").upload(filename, file, { upsert: true });
+      if (error) throw new Error(error.message);
+      const { data } = supabase.storage.from("listings").getPublicUrl(filename);
+      return data.publicUrl;
+    }
+  }
+};
+
 const CATS = [
   { id: "all", label: "All", emoji: "🛒", color: "#F97316" },
   { id: "fashion", label: "Fashion", emoji: "👗", color: "#EC4899" },
