@@ -17,19 +17,39 @@ const supabase = createClient(
 const api = {
   auth: {
     async login({ email, password }) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw new Error(error.message);
-      const profile = await api.auth.getProfile(data.user.id);
-      return { id: data.user.id, name: profile?.name || data.user.email, email: data.user.email };
-    },
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(error.message);
+  
+  // Don't let getProfile hang the login
+  let profile = null;
+  try {
+    profile = await Promise.race([
+      api.auth.getProfile(data.user.id),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3000))
+    ]);
+   } catch {
+    profile = null;
+   }
+
+  return { 
+    id: data.user.id, 
+    name: profile?.name || data.user.email.split("@")[0], 
+    email: data.user.email, 
+    phone: profile?.phone 
+  };
+  },
     async register({ name, email, password, phone }) {
-      const { data, error } = await supabase.auth.signUp({
-        email, password,
-        options: { data: { name, phone } }
-      });
-      if (error) throw new Error(error.message);
-      return { id: data.user.id, name, email: data.user.email };
-    },
+  const { data, error } = await supabase.auth.signUp({
+    email, password,
+    options: { data: { name, phone } }
+  });
+  if (error) throw new Error(error.message);
+  
+  // Wait a moment for the trigger to create the profile
+  await new Promise(r => setTimeout(r, 1000));
+
+  return { id: data.user.id, name, email: data.user.email, phone };
+  },
     async logout() {
       await supabase.auth.signOut();
     },
