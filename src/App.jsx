@@ -313,7 +313,7 @@ function Toast({ msg, type }) {
 }
 
 /* === INSTALL PROMPT === */
-function InstallPrompt({ onInstall, onDismiss }) {
+function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
   const [isMobile, setIsMobile] = useState(false);
   
   useEffect(() => {
@@ -388,7 +388,7 @@ function InstallPrompt({ onInstall, onDismiss }) {
             marginTop: 4,
             lineHeight: 1.3
           }}>
-            Add to home screen for quick access
+            {hasNativeInstall ? "Add to home screen for quick access" : "Add this app to your home screen"}
           </div>
         </div>
         
@@ -408,7 +408,7 @@ function InstallPrompt({ onInstall, onDismiss }) {
           }}>Later</button>
           <button onClick={onInstall} style={{
             flex: 1, 
-            background: "linear-gradient(135deg,#F97316,#FB923C)", 
+            background: hasNativeInstall ? "linear-gradient(135deg,#F97316,#FB923C)" : "linear-gradient(135deg,#6366F1,#8B5CF6)", 
             border: "none", 
             color: "#fff",
             borderRadius: isMobile ? "10px" : "12px", 
@@ -417,9 +417,11 @@ function InstallPrompt({ onInstall, onDismiss }) {
             fontFamily: "'Outfit',sans-serif", 
             fontWeight: 800, 
             fontSize: isMobile ? "0.8rem" : "0.85rem", 
-            boxShadow: "0 4px 16px rgba(249,115,22,0.4)",
+            boxShadow: hasNativeInstall ? "0 4px 16px rgba(249,115,22,0.4)" : "0 4px 16px rgba(99,102,241,0.4)",
             transition: "transform 0.2s"
-          }}>Install Now</button>
+          }}>
+            {hasNativeInstall ? "Install Now" : "Learn How"}
+          </button>
         </div>
       </div>
     </div>
@@ -1115,7 +1117,23 @@ export default function KampusKart() {
 
   const handleInstall = async () => {
     if (!installPrompt) {
-      showToast("Install not available in this browser", "info");
+      // Show manual install instructions
+      const instructions = `
+📱 How to install KampusKart:
+
+Chrome/Android:
+1. Tap the 3 dots menu (⋮)
+2. Select "Install app" or "Add to Home screen"
+
+Safari/iPhone:
+1. Tap Share icon (📤)
+2. Select "Add to Home Screen"
+
+Edge/Firefox:
+1. Visit app in Chrome/Edge for install option
+      `;
+      showToast("Check browser menu for install option", "info");
+      console.log(instructions);
       return;
     }
     try {
@@ -1129,7 +1147,7 @@ export default function KampusKart() {
         showToast("Install cancelled", "info");
       }
     } catch (error) {
-      showToast("Install failed. Try again.", "error");
+      showToast("Install failed. Try browser menu.", "error");
       console.error("Install error:", error);
     }
   };
@@ -1401,17 +1419,13 @@ export default function KampusKart() {
                     ["❤️", "Wishlist", `${wishlist.length} saved`],
                     ["🛍️", "My Cart", `${cart.length} items`],
                     ["🌙", "Dark Mode", dark ? "ON" : "OFF"],
-                    ["📱", "Install App", installPrompt ? "Tap to install" : "Not available"],
+                    ["📱", "Install App", installPrompt ? "Ready to install" : "Manual install"],
                   ].map(([e, l, s], i) => (
                     <div key={l} onClick={() => {
                       if (l === "Wishlist") setNavTab("wishlist");
                       else if (l === "Dark Mode") setDark(d => !d);
                       else if (l === "Install App") {
-                        if (installPrompt) {
-                          handleInstall();
-                        } else {
-                          showToast("Install not available in this browser. Try Chrome on Android.", "info");
-                        }
+                        setShowInstall(true);
                       }
                     }} style={{
                       background: "var(--card)", borderRadius: 14, padding: "15px 16px", marginBottom: 8,
@@ -1523,7 +1537,7 @@ export default function KampusKart() {
           onPost={handlePost} user={user} toast={showToast} editItem={editItem} />
       )}
       {toast && <Toast msg={toast.msg} type={toast.type} />}
-      {showInstall && <InstallPrompt onInstall={handleInstall} onDismiss={() => setShowInstall(false)} />}
+      {showInstall && <InstallPrompt onInstall={handleInstall} onDismiss={() => setShowInstall(false)} hasNativeInstall={!!installPrompt} />}
     </div>
   );
 }
