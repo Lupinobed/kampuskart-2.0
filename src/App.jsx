@@ -1546,7 +1546,7 @@ Edge/Firefox:
           onPost={handlePost} user={user} toast={showToast} editItem={editItem} />
       )}
       {toast && <Toast msg={toast.msg} type={toast.type} />}
-      {/* Install prompt removed - only available in account center */}
+      {showInstall && <InstallPrompt onInstall={handleInstall} onDismiss={() => setShowInstall(false)} hasNativeInstall={!!installPrompt} />}
     </div>
   );
 }
