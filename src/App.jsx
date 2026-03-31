@@ -315,33 +315,58 @@ function Toast({ msg, type }) {
 /* === INSTALL PROMPT === */
 function InstallPrompt({ onInstall, onDismiss }) {
   return (
-    <div style={{
-      position: "fixed", bottom: 80, left: "50%", transform: "translateX(-50%)",
-      width: "calc(100% - 28px)", maxWidth: 400, zIndex: 800,
-      animation: "installSlide 0.4s cubic-bezier(0.22,1,0.36,1) both"
-    }}>
+    <>
+      {/* Backdrop */}
+      <div onClick={onDismiss} style={{
+        position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", 
+        zIndex: 9998, backdropFilter: "blur(4px)"
+      }} />
+      
+      {/* Modal */}
       <div style={{
-        background: "#1A1A2E", borderRadius: 18, padding: "16px 18px",
-        boxShadow: "0 8px 32px rgba(0,0,0,0.3)", border: "1px solid rgba(249,115,22,0.3)",
-        display: "flex", alignItems: "center", gap: 14
+        position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
+        width: "calc(100% - 32px)", maxWidth: 380, zIndex: 9999,
+        animation: "installSlide 0.4s cubic-bezier(0.22,1,0.36,1) both"
       }}>
-        <div style={{ fontSize: "2.2rem", flexShrink: 0 }}>🛒</div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "#fff", fontSize: "0.92rem" }}>Install KampusKart</div>
-          <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.55)", marginTop: 2 }}>Add to home screen for quick access</div>
-        </div>
-        <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+        <div style={{
+          background: "#1A1A2E", borderRadius: 20, padding: "20px 22px",
+          boxShadow: "0 12px 40px rgba(0,0,0,0.4)", border: "2px solid rgba(249,115,22,0.4)",
+          position: "relative"
+        }}>
+          {/* Close button */}
           <button onClick={onDismiss} style={{
-            background: "rgba(255,255,255,0.1)", border: "none", color: "rgba(255,255,255,0.6)",
-            borderRadius: 8, padding: "7px 12px", cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.78rem"
-          }}>Later</button>
-          <button onClick={onInstall} style={{
-            background: "linear-gradient(135deg,#F97316,#FB923C)", border: "none", color: "#fff",
-            borderRadius: 8, padding: "7px 14px", cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontWeight: 800, fontSize: "0.78rem"
-          }}>Install</button>
+            position: "absolute", top: 12, right: 12, background: "none", border: "none",
+            color: "rgba(255,255,255,0.5)", fontSize: "1.2rem", cursor: "pointer",
+            width: 28, height: 28, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
+            transition: "color 0.2s"
+          }}>✕</button>
+          
+          <div style={{ textAlign: "center", marginBottom: 16 }}>
+            <div style={{ fontSize: "3rem", marginBottom: 8, animation: "cartBump 0.6s ease" }}>🛒</div>
+            <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#fff", fontSize: "1.1rem" }}>
+              Install KampusKart
+            </div>
+            <div style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.6)", marginTop: 4 }}>
+              Add to home screen for quick access
+            </div>
+          </div>
+          
+          <div style={{ display: "flex", gap: 10 }}>
+            <button onClick={onDismiss} style={{
+              flex: 1, background: "rgba(255,255,255,0.1)", border: "none", color: "rgba(255,255,255,0.7)",
+              borderRadius: 12, padding: "12px 16px", cursor: "pointer", fontFamily: "'Outfit',sans-serif", 
+              fontWeight: 700, fontSize: "0.85rem", transition: "background 0.2s"
+            }}>Later</button>
+            <button onClick={onInstall} style={{
+              flex: 1, background: "linear-gradient(135deg,#F97316,#FB923C)", border: "none", color: "#fff",
+              borderRadius: 12, padding: "12px 16px", cursor: "pointer", fontFamily: "'Outfit',sans-serif", 
+              fontWeight: 800, fontSize: "0.85rem", boxShadow: "0 4px 16px rgba(249,115,22,0.4)",
+              transition: "transform 0.2s"
+            }}>Install Now</button>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
