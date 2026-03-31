@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createClient } from "@supabase/supabase-js";
+import KKLogo from "./KKLogo.jsx";
 
 /* === SUPABASE CLIENT === */
 const supabase = createClient(
@@ -255,7 +256,9 @@ function Splash({ done }) {
     }}>
       <style>{STYLES}</style>
       <div style={{ animation: "logoIn 0.7s cubic-bezier(0.22,1,0.36,1) both", textAlign: "center" }}>
-        <div style={{ fontSize: "5rem", marginBottom: 8, filter: "drop-shadow(0 0 28px rgba(249,115,22,0.7))" }}>🛒</div>
+        <div style={{ marginBottom: 12, display: "flex", justifyContent: "center" }}>
+          <KKLogo size={120} showBadge={false} />
+        </div>
         <div style={{
           fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "2.8rem",
           letterSpacing: "-0.04em", background: "linear-gradient(135deg,#F97316,#FBBF24)",
@@ -1102,9 +1105,10 @@ export default function KampusKart() {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
           <div style={{
             fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.3rem",
-            color: "#fff", letterSpacing: "-0.03em", display: "flex", alignItems: "center", gap: 6
+            color: "#fff", letterSpacing: "-0.03em", display: "flex", alignItems: "center", gap: 8
           }}>
-            <span style={{ cursor: "pointer" }} onClick={closeStore}>🛒</span> KampusKart
+            <KKLogo size={32} showBadge={false} onClick={closeStore} />
+            <span style={{ fontSize: "1.1rem" }}>KampusKart</span>
             {!storePage && (
               <span style={{
                 background: "#EF4444", color: "#fff", fontSize: "0.58rem", fontWeight: 800,
