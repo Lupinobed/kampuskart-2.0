@@ -1114,7 +1114,7 @@ export default function KampusKart() {
   }, [dark]);
 
   useEffect(() => {
-    const handler = e => { e.preventDefault(); setInstallPrompt(e); setShowInstall(true); };
+    const handler = e => { e.preventDefault(); setInstallPrompt(e); /* setShowInstall(true); */ };
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
@@ -1546,7 +1546,7 @@ Edge/Firefox:
           onPost={handlePost} user={user} toast={showToast} editItem={editItem} />
       )}
       {toast && <Toast msg={toast.msg} type={toast.type} />}
-      {showInstall && <InstallPrompt onInstall={handleInstall} onDismiss={() => setShowInstall(false)} hasNativeInstall={!!installPrompt} />}
+      {/* Install prompt removed - only available in account center */}
     </div>
   );
 }
