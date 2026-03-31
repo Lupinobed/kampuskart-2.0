@@ -27,7 +27,8 @@ const api = {
       api.auth.getProfile(data.user.id),
       new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3000))
     ]);
-   } catch {
+   } catch (error) {
+    console.warn("Login profile fetch timeout or error:", error.message);
     profile = null;
    }
 
@@ -54,14 +55,30 @@ const api = {
       await supabase.auth.signOut();
     },
     async getProfile(userId) {
-      const { data } = await supabase.from("profiles").select("*").eq("id", userId).single();
-      return data;
+      try {
+        const { data, error } = await supabase.from("profiles").select("*").eq("id", userId).single();
+        if (error) throw error;
+        return data;
+      } catch (error) {
+        // If profile doesn't exist or there's an error, return null
+        console.warn("Profile fetch error:", error.message);
+        return null;
+      }
     },
     async getSession() {
       const { data } = await supabase.auth.getSession();
       if (!data.session) return null;
       const user = data.session.user;
-      const profile = await api.auth.getProfile(user.id);
+      // Don't let getProfile hang the session restoration
+      let profile = null;
+      try {
+        profile = await Promise.race([
+          api.auth.getProfile(user.id),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3000))
+        ]);
+      } catch {
+        profile = null;
+      }
       return { id: user.id, name: profile?.name || user.email, email: user.email, phone: profile?.phone };
     },
   },
@@ -979,7 +996,16 @@ export default function KampusKart() {
     api.auth.getSession().then(u => setUser(u));
     const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
       if (session) {
-        const profile = await api.auth.getProfile(session.user.id);
+        // Don't let getProfile hang the auth state change
+        let profile = null;
+        try {
+          profile = await Promise.race([
+            api.auth.getProfile(session.user.id),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3000))
+          ]);
+        } catch {
+          profile = null;
+        }
         setUser({ id: session.user.id, name: profile?.name || session.user.email, email: session.user.email, phone: profile?.phone });
       } else {
         setUser(null);
