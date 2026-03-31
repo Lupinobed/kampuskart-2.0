@@ -326,16 +326,24 @@ function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
   }, []);
 
   return (
-    <div style={{
-      position: "fixed", 
-      top: isMobile ? "60px" : "80px", 
-      left: "50%", 
-      transform: "translateX(-50%)",
-      width: isMobile ? "calc(100% - 20px)" : "calc(100% - 40px)", 
-      maxWidth: isMobile ? "400px" : "380px", 
-      zIndex: 9999,
-      animation: "installSlide 0.4s cubic-bezier(0.22,1,0.36,1) both"
-    }}>
+    <>
+      {/* Backdrop */}
+      <div onClick={onDismiss} style={{
+        position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", 
+        zIndex: 9998
+      }} />
+      
+      {/* Modal */}
+      <div style={{
+        position: "fixed", 
+        top: "50%", 
+        left: "50%", 
+        transform: "translate(-50%, -50%)",
+        width: isMobile ? "calc(100% - 32px)" : "calc(100% - 40px)", 
+        maxWidth: isMobile ? "380px" : "400px", 
+        zIndex: 9999,
+        animation: "installSlide 0.4s cubic-bezier(0.22,1,0.36,1) both"
+      }}>
       <div style={{
         background: "#1A1A2E", 
         borderRadius: isMobile ? "16px" : "20px", 
@@ -424,7 +432,8 @@ function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
           </button>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 
