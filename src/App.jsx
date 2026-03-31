@@ -1033,11 +1033,24 @@ export default function KampusKart() {
   }, [splash]);
 
   const handleInstall = async () => {
-    if (!installPrompt) return;
-    installPrompt.prompt();
-    const { outcome } = await installPrompt.userChoice;
-    if (outcome === "accepted") showToast("KampusKart installed! 🎉", "success");
-    setShowInstall(false); setInstallPrompt(null);
+    if (!installPrompt) {
+      showToast("Install not available in this browser", "info");
+      return;
+    }
+    try {
+      installPrompt.prompt();
+      const { outcome } = await installPrompt.userChoice;
+      if (outcome === "accepted") {
+        showToast("KampusKart installed! 🎉", "success");
+        setShowInstall(false);
+        setInstallPrompt(null);
+      } else {
+        showToast("Install cancelled", "info");
+      }
+    } catch (error) {
+      showToast("Install failed. Try again.", "error");
+      console.error("Install error:", error);
+    }
   };
 
   const fetchListings = useCallback(async () => {
@@ -1307,13 +1320,18 @@ export default function KampusKart() {
                     ["❤️", "Wishlist", `${wishlist.length} saved`],
                     ["🛍️", "My Cart", `${cart.length} items`],
                     ["🌙", "Dark Mode", dark ? "ON" : "OFF"],
-                    ["📱", "Install App", "Add to home screen"],
+                    ["📱", "Install App", installPrompt ? "Tap to install" : "Not available"],
                   ].map(([e, l, s], i) => (
                     <div key={l} onClick={() => {
                       if (l === "Wishlist") setNavTab("wishlist");
-                      if (l === "Dark Mode") setDark(d => !d);
-                      if (l === "Install App" && installPrompt) handleInstall();
-                      if (l === "Install App" && !installPrompt) showToast("Open in browser to install", "info");
+                      else if (l === "Dark Mode") setDark(d => !d);
+                      else if (l === "Install App") {
+                        if (installPrompt) {
+                          handleInstall();
+                        } else {
+                          showToast("Install not available in this browser. Try Chrome on Android.", "info");
+                        }
+                      }
                     }} style={{
                       background: "var(--card)", borderRadius: 14, padding: "15px 16px", marginBottom: 8,
                       display: "flex", alignItems: "center", gap: 12, cursor: "pointer",
