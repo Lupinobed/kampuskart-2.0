@@ -314,59 +314,115 @@ function Toast({ msg, type }) {
 
 /* === INSTALL PROMPT === */
 function InstallPrompt({ onInstall, onDismiss }) {
+  const [isMobile, setIsMobile] = useState(false);
+  
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth <= 480 || window.innerHeight <= 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   return (
-    <>
-      {/* Backdrop */}
-      <div onClick={onDismiss} style={{
-        position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", 
-        zIndex: 9998, backdropFilter: "blur(4px)"
-      }} />
-      
-      {/* Modal */}
+    <div style={{
+      position: "fixed", 
+      top: isMobile ? "60px" : "80px", 
+      left: "50%", 
+      transform: "translateX(-50%)",
+      width: isMobile ? "calc(100% - 20px)" : "calc(100% - 40px)", 
+      maxWidth: isMobile ? "400px" : "380px", 
+      zIndex: 9999,
+      animation: "installSlide 0.4s cubic-bezier(0.22,1,0.36,1) both"
+    }}>
       <div style={{
-        position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
-        width: "calc(100% - 32px)", maxWidth: 380, zIndex: 9999,
-        animation: "installSlide 0.4s cubic-bezier(0.22,1,0.36,1) both"
+        background: "#1A1A2E", 
+        borderRadius: isMobile ? "16px" : "20px", 
+        padding: isMobile ? "16px 18px" : "20px 22px",
+        boxShadow: "0 8px 32px rgba(0,0,0,0.4)", 
+        border: "2px solid rgba(249,115,22,0.4)",
+        position: "relative"
       }}>
-        <div style={{
-          background: "#1A1A2E", borderRadius: 20, padding: "20px 22px",
-          boxShadow: "0 12px 40px rgba(0,0,0,0.4)", border: "2px solid rgba(249,115,22,0.4)",
-          position: "relative"
+        {/* Close button */}
+        <button onClick={onDismiss} style={{
+          position: "absolute", 
+          top: isMobile ? "8px" : "12px", 
+          right: isMobile ? "8px" : "12px", 
+          background: "none", 
+          border: "none",
+          color: "rgba(255,255,255,0.6)", 
+          fontSize: isMobile ? "1rem" : "1.2rem", 
+          cursor: "pointer",
+          width: isMobile ? "24px" : "28px", 
+          height: isMobile ? "24px" : "28px", 
+          borderRadius: "50%", 
+          display: "flex", 
+          alignItems: "center", 
+          justifyContent: "center",
+          transition: "color 0.2s"
+        }}>✕</button>
+        
+        <div style={{ 
+          textAlign: "center", 
+          marginBottom: isMobile ? "12px" : "16px",
+          paddingRight: isMobile ? "20px" : "0" // Account for close button
         }}>
-          {/* Close button */}
-          <button onClick={onDismiss} style={{
-            position: "absolute", top: 12, right: 12, background: "none", border: "none",
-            color: "rgba(255,255,255,0.5)", fontSize: "1.2rem", cursor: "pointer",
-            width: 28, height: 28, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-            transition: "color 0.2s"
-          }}>✕</button>
-          
-          <div style={{ textAlign: "center", marginBottom: 16 }}>
-            <div style={{ fontSize: "3rem", marginBottom: 8, animation: "cartBump 0.6s ease" }}>🛒</div>
-            <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#fff", fontSize: "1.1rem" }}>
-              Install KampusKart
-            </div>
-            <div style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.6)", marginTop: 4 }}>
-              Add to home screen for quick access
-            </div>
+          <div style={{ 
+            fontSize: isMobile ? "2.5rem" : "3rem", 
+            marginBottom: isMobile ? "6px" : "8px", 
+            animation: "cartBump 0.6s ease" 
+          }}>🛒</div>
+          <div style={{ 
+            fontFamily: "'Outfit',sans-serif", 
+            fontWeight: 900, 
+            color: "#fff", 
+            fontSize: isMobile ? "1rem" : "1.1rem",
+            lineHeight: 1.2
+          }}>
+            Install KampusKart
           </div>
-          
-          <div style={{ display: "flex", gap: 10 }}>
-            <button onClick={onDismiss} style={{
-              flex: 1, background: "rgba(255,255,255,0.1)", border: "none", color: "rgba(255,255,255,0.7)",
-              borderRadius: 12, padding: "12px 16px", cursor: "pointer", fontFamily: "'Outfit',sans-serif", 
-              fontWeight: 700, fontSize: "0.85rem", transition: "background 0.2s"
-            }}>Later</button>
-            <button onClick={onInstall} style={{
-              flex: 1, background: "linear-gradient(135deg,#F97316,#FB923C)", border: "none", color: "#fff",
-              borderRadius: 12, padding: "12px 16px", cursor: "pointer", fontFamily: "'Outfit',sans-serif", 
-              fontWeight: 800, fontSize: "0.85rem", boxShadow: "0 4px 16px rgba(249,115,22,0.4)",
-              transition: "transform 0.2s"
-            }}>Install Now</button>
+          <div style={{ 
+            fontSize: isMobile ? "0.75rem" : "0.8rem", 
+            color: "rgba(255,255,255,0.6)", 
+            marginTop: 4,
+            lineHeight: 1.3
+          }}>
+            Add to home screen for quick access
           </div>
         </div>
+        
+        <div style={{ display: "flex", gap: isMobile ? "8px" : "10px" }}>
+          <button onClick={onDismiss} style={{
+            flex: 1, 
+            background: "rgba(255,255,255,0.1)", 
+            border: "none", 
+            color: "rgba(255,255,255,0.8)",
+            borderRadius: isMobile ? "10px" : "12px", 
+            padding: isMobile ? "10px 12px" : "12px 16px", 
+            cursor: "pointer", 
+            fontFamily: "'Outfit',sans-serif", 
+            fontWeight: 700, 
+            fontSize: isMobile ? "0.8rem" : "0.85rem", 
+            transition: "background 0.2s"
+          }}>Later</button>
+          <button onClick={onInstall} style={{
+            flex: 1, 
+            background: "linear-gradient(135deg,#F97316,#FB923C)", 
+            border: "none", 
+            color: "#fff",
+            borderRadius: isMobile ? "10px" : "12px", 
+            padding: isMobile ? "10px 12px" : "12px 16px", 
+            cursor: "pointer", 
+            fontFamily: "'Outfit',sans-serif", 
+            fontWeight: 800, 
+            fontSize: isMobile ? "0.8rem" : "0.85rem", 
+            boxShadow: "0 4px 16px rgba(249,115,22,0.4)",
+            transition: "transform 0.2s"
+          }}>Install Now</button>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
 
