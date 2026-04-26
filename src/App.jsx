@@ -419,90 +419,88 @@ function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
   }, []);
 
   return (
-    <>
-      {/* Notification-style install prompt */}
+    <div style={{
+      position: "fixed", 
+      bottom: 84, 
+      left: "50%", 
+      transform: "translateX(-50%)", 
+      zIndex: 9999,
+      background: "linear-gradient(135deg, #1A1A2E, #0F3460)",
+      color: "#fff", 
+      borderRadius: 14, 
+      padding: "12px 16px",
+      display: "flex", 
+      alignItems: "center", 
+      gap: 12, 
+      fontFamily: "'Outfit',sans-serif",
+      fontWeight: 700, 
+      fontSize: "0.85rem", 
+      boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
+      whiteSpace: "nowrap", 
+      animation: "toastIn 0.28s ease both",
+      border: "1px solid rgba(249,115,22,0.4)",
+      maxWidth: isMobile ? "calc(100vw - 32px)" : "400px"
+    }}>
+      {/* Icon */}
       <div style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        background: "linear-gradient(135deg, #1A1A2E, #0F3460)",
-        borderBottom: "2px solid #F97316",
-        zIndex: 9999,
-        animation: "slideDown 0.4s cubic-bezier(0.22,1,0.36,1) both",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.3)"
-      }}>
+        fontSize: isMobile ? "1.4rem" : "1.6rem",
+        animation: "cartBump 0.6s ease",
+        flexShrink: 0
+      }}>🛒</div>
+      
+      {/* Content */}
+      <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{
-          display: "flex",
-          alignItems: "center",
-          padding: isMobile ? "12px 16px" : "16px 20px",
-          gap: isMobile ? "12px" : "16px"
+          fontWeight: 800,
+          fontSize: isMobile ? "0.8rem" : "0.85rem",
+          marginBottom: 1,
+          lineHeight: 1.2
         }}>
-          {/* Icon */}
-          <div style={{
-            fontSize: isMobile ? "1.8rem" : "2.2rem",
-            animation: "cartBump 0.6s ease",
-            flexShrink: 0
-          }}>🛒</div>
-          
-          {/* Content */}
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{
-              fontFamily: "'Outfit',sans-serif",
-              fontWeight: 900,
-              color: "#fff",
-              fontSize: isMobile ? "0.9rem" : "1rem",
-              marginBottom: 2,
-              lineHeight: 1.2
-            }}>
-              Install Shopmtaani
-            </div>
-            <div style={{
-              fontSize: isMobile ? "0.7rem" : "0.75rem",
-              color: "rgba(255,255,255,0.7)",
-              lineHeight: 1.3
-            }}>
-              {hasNativeInstall ? "Add to home screen for quick access" : "Learn how to install the app"}
-            </div>
-          </div>
-          
-          {/* Buttons */}
-          <div style={{
-            display: "flex",
-            gap: isMobile ? "6px" : "8px",
-            flexShrink: 0
-          }}>
-            <button onClick={onDismiss} style={{
-              background: "rgba(255,255,255,0.15)",
-              border: "none",
-              color: "rgba(255,255,255,0.8)",
-              borderRadius: isMobile ? "8px" : "10px",
-              padding: isMobile ? "8px 12px" : "10px 14px",
-              cursor: "pointer",
-              fontFamily: "'Outfit',sans-serif",
-              fontWeight: 700,
-              fontSize: isMobile ? "0.7rem" : "0.75rem",
-              transition: "background 0.2s"
-            }}>Later</button>
-            <button onClick={onInstall} style={{
-              background: hasNativeInstall ? "#F97316" : "#6366F1",
-              border: "none",
-              color: "#fff",
-              borderRadius: isMobile ? "8px" : "10px",
-              padding: isMobile ? "8px 12px" : "10px 14px",
-              cursor: "pointer",
-              fontFamily: "'Outfit',sans-serif",
-              fontWeight: 800,
-              fontSize: isMobile ? "0.7rem" : "0.75rem",
-              boxShadow: hasNativeInstall ? "0 2px 8px rgba(249,115,22,0.4)" : "0 2px 8px rgba(99,102,241,0.4)",
-              transition: "transform 0.2s"
-            }}>
-              {hasNativeInstall ? "Install" : "Learn How"}
-            </button>
-          </div>
+          Install Shopmtaani
+        </div>
+        <div style={{
+          fontSize: isMobile ? "0.65rem" : "0.7rem",
+          color: "rgba(255,255,255,0.7)",
+          lineHeight: 1.2
+        }}>
+          {hasNativeInstall ? "Add to home screen" : "Learn how to install"}
         </div>
       </div>
-    </>
+      
+      {/* Buttons */}
+      <div style={{
+        display: "flex",
+        gap: "6px",
+        flexShrink: 0
+      }}>
+        <button onClick={onDismiss} style={{
+          background: "rgba(255,255,255,0.15)",
+          border: "none",
+          color: "rgba(255,255,255,0.8)",
+          borderRadius: "6px",
+          padding: "6px 10px",
+          cursor: "pointer",
+          fontFamily: "'Outfit',sans-serif",
+          fontWeight: 700,
+          fontSize: isMobile ? "0.65rem" : "0.7rem",
+          transition: "background 0.2s"
+        }}>Later</button>
+        <button onClick={onInstall} style={{
+          background: hasNativeInstall ? "#F97316" : "#6366F1",
+          border: "none",
+          color: "#fff",
+          borderRadius: "6px",
+          padding: "6px 10px",
+          cursor: "pointer",
+          fontFamily: "'Outfit',sans-serif",
+          fontWeight: 800,
+          fontSize: isMobile ? "0.65rem" : "0.7rem",
+          transition: "transform 0.2s"
+        }}>
+          {hasNativeInstall ? "Install" : "Learn"}
+        </button>
+      </div>
+    </div>
   );
 }
 
