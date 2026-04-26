@@ -1321,10 +1321,35 @@ export default function Shopmtaani() {
   }, [dark]);
 
   useEffect(() => {
-    const handler = e => { e.preventDefault(); setInstallPrompt(e); /* setShowInstall(true); */ };
+    const handler = e => { 
+      e.preventDefault(); 
+      setInstallPrompt(e); 
+      // Show install prompt after 3 seconds, but only once per session
+      setTimeout(() => {
+        const hasSeenPrompt = sessionStorage.getItem('installPromptShown');
+        if (!hasSeenPrompt) {
+          setShowInstall(true);
+          sessionStorage.setItem('installPromptShown', 'true');
+        }
+      }, 3000);
+    };
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
+
+  // Fallback: Show manual install prompt for browsers that don't support PWA
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const hasSeenPrompt = sessionStorage.getItem('installPromptShown');
+      const hasSeenFallback = sessionStorage.getItem('installFallbackShown');
+      if (!installPrompt && !hasSeenPrompt && !hasSeenFallback && !splash) {
+        setShowInstall(true);
+        sessionStorage.setItem('installFallbackShown', 'true');
+      }
+    }, 10000); // 10 seconds after page load
+
+    return () => clearTimeout(timer);
+  }, [installPrompt, splash]);
 
   useEffect(() => {
     const storeId = getStoreIdFromURL();
