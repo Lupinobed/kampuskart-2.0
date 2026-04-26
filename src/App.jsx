@@ -410,7 +410,7 @@ function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
   
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 480 || window.innerHeight <= 768);
+      setIsMobile(window.innerWidth <= 480 || window.innerHeight <= 768 || window.innerWidth <= 375);
     };
     checkMobile();
     window.addEventListener('resize', checkMobile);
@@ -431,18 +431,21 @@ function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
         top: "50%", 
         left: "50%", 
         transform: "translate(-50%, -50%)",
-        width: isMobile ? "calc(100% - 32px)" : "calc(100% - 40px)", 
-        maxWidth: isMobile ? "380px" : "400px", 
+        width: isMobile ? "calc(100% - 24px)" : "calc(100% - 40px)", 
+        maxWidth: isMobile ? "360px" : "400px", 
+        maxHeight: isMobile ? "85vh" : "90vh",
         zIndex: 9999,
-        animation: "installSlide 0.4s cubic-bezier(0.22,1,0.36,1) both"
+        animation: "installSlide 0.4s cubic-bezier(0.22,1,0.36,1) both",
+        overflow: "auto"
       }}>
       <div style={{
         background: "#1A1A2E", 
-        borderRadius: isMobile ? "16px" : "20px", 
-        padding: isMobile ? "16px 18px" : "20px 22px",
+        borderRadius: isMobile ? "14px" : "20px", 
+        padding: isMobile ? "14px 16px" : "20px 22px",
         boxShadow: "0 8px 32px rgba(0,0,0,0.4)", 
         border: "2px solid rgba(249,115,22,0.4)",
-        position: "relative"
+        position: "relative",
+        minHeight: isMobile ? "auto" : "300px"
       }}>
         {/* Close button */}
         <button onClick={onDismiss} style={{
@@ -465,34 +468,34 @@ function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
         
         <div style={{ 
           textAlign: "center", 
-          marginBottom: isMobile ? "12px" : "16px",
-          paddingRight: isMobile ? "20px" : "0" // Account for close button
+          marginBottom: isMobile ? "10px" : "16px",
+          paddingRight: isMobile ? "25px" : "0" // Account for close button
         }}>
           <div style={{ 
-            fontSize: isMobile ? "2.5rem" : "3rem", 
-            marginBottom: isMobile ? "6px" : "8px", 
+            fontSize: isMobile ? "2rem" : "3rem", 
+            marginBottom: isMobile ? "4px" : "8px", 
             animation: "cartBump 0.6s ease" 
           }}>🛒</div>
           <div style={{ 
             fontFamily: "'Outfit',sans-serif", 
             fontWeight: 900, 
             color: "#fff", 
-            fontSize: isMobile ? "1rem" : "1.1rem",
+            fontSize: isMobile ? "0.95rem" : "1.1rem",
             lineHeight: 1.2
           }}>
             Install Shopmtaani
           </div>
           <div style={{ 
-            fontSize: isMobile ? "0.75rem" : "0.8rem", 
+            fontSize: isMobile ? "0.7rem" : "0.8rem", 
             color: "rgba(255,255,255,0.6)", 
-            marginTop: 4,
+            marginTop: 3,
             lineHeight: 1.3
           }}>
             {hasNativeInstall ? "Add to home screen for quick access" : "Add this app to your home screen"}
           </div>
         </div>
         
-        <div style={{ display: "flex", gap: isMobile ? "8px" : "10px" }}>
+        <div style={{ display: "flex", gap: isMobile ? "6px" : "10px" }}>
           <button onClick={onDismiss} style={{
             flex: 1, 
             background: "rgba(255,255,255,0.1)", 
@@ -503,7 +506,7 @@ function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
             cursor: "pointer", 
             fontFamily: "'Outfit',sans-serif", 
             fontWeight: 700, 
-            fontSize: isMobile ? "0.8rem" : "0.85rem", 
+            fontSize: isMobile ? "0.75rem" : "0.85rem", 
             transition: "background 0.2s"
           }}>Later</button>
           <button onClick={onInstall} style={{
@@ -516,7 +519,7 @@ function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
             cursor: "pointer", 
             fontFamily: "'Outfit',sans-serif", 
             fontWeight: 800, 
-            fontSize: isMobile ? "0.8rem" : "0.85rem", 
+            fontSize: isMobile ? "0.75rem" : "0.85rem", 
             boxShadow: hasNativeInstall ? "0 4px 16px rgba(249,115,22,0.4)" : "0 4px 16px rgba(99,102,241,0.4)",
             transition: "transform 0.2s"
           }}>
