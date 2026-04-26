@@ -405,6 +405,64 @@ function Toast({ msg, type }) {
   );
 }
 
+/* === BROWSER URL BAR PROMPT === */
+function URLBarPrompt() {
+  const [dismissed, setDismissed] = useState(false);
+  
+  useEffect(() => {
+    const isPWA = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    const hasSeenURLPrompt = localStorage.getItem('urlBarPromptDismissed');
+    if (isPWA || hasSeenURLPrompt) {
+      setDismissed(true);
+    }
+  }, []);
+
+  if (dismissed) return null;
+
+  return (
+    <div style={{
+      position: "fixed",
+      top: 0,
+      left: 0,
+      right: 0,
+      background: "linear-gradient(90deg, #F97316, #FB923C)",
+      color: "#fff",
+      padding: "4px 16px",
+      fontSize: "0.75rem",
+      fontFamily: "'Outfit',sans-serif",
+      fontWeight: 600,
+      textAlign: "center",
+      zIndex: 10000,
+      boxShadow: "0 2px 8px rgba(249,115,22,0.3)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8
+    }}>
+      <span>📱</span>
+      <span>Install Shopmtaani for the best experience!</span>
+      <button 
+        onClick={() => {
+          setDismissed(true);
+          localStorage.setItem('urlBarPromptDismissed', 'true');
+        }}
+        style={{
+          background: "rgba(255,255,255,0.2)",
+          border: "none",
+          color: "#fff",
+          borderRadius: "4px",
+          padding: "2px 8px",
+          fontSize: "0.7rem",
+          cursor: "pointer",
+          marginLeft: "8px"
+        }}
+      >
+        ✕
+      </button>
+    </div>
+  );
+}
+
 /* === INSTALL PROMPT === */
 function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
   const [isMobile, setIsMobile] = useState(false);
@@ -1300,9 +1358,11 @@ export default function Shopmtaani() {
       e.preventDefault(); 
       setInstallPrompt(e); 
       // Show install prompt after 3 seconds, but only once per session
+      // AND only if not already installed as PWA
       setTimeout(() => {
         const hasSeenPrompt = sessionStorage.getItem('installPromptShown');
-        if (!hasSeenPrompt) {
+        const isPWA = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+        if (!hasSeenPrompt && !isPWA) {
           setShowInstall(true);
           sessionStorage.setItem('installPromptShown', 'true');
         }
@@ -1317,7 +1377,8 @@ export default function Shopmtaani() {
     const timer = setTimeout(() => {
       const hasSeenPrompt = sessionStorage.getItem('installPromptShown');
       const hasSeenFallback = sessionStorage.getItem('installFallbackShown');
-      if (!installPrompt && !hasSeenPrompt && !hasSeenFallback && !splash) {
+      const isPWA = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      if (!installPrompt && !hasSeenPrompt && !hasSeenFallback && !splash && !isPWA) {
         setShowInstall(true);
         sessionStorage.setItem('installFallbackShown', 'true');
       }
@@ -1474,6 +1535,9 @@ Edge/Firefox:
       minHeight: "100vh", maxWidth: 480, margin: "0 auto", position: "relative", paddingBottom: 76
     }}>
       <style>{STYLES}</style>
+      
+      {/* URL Bar Install Prompt */}
+      <URLBarPrompt />
 
       {/* TOP BAR */}
       <div style={{ background: "#F97316", padding: "10px 14px 11px", position: "sticky", top: 0, zIndex: 200 }}>
