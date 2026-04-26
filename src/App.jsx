@@ -176,12 +176,104 @@ const CATS = [
 const CC = { fashion: "#EC4899", phones: "#6366F1", laptops: "#0EA5E9", food: "#22C55E", household: "#EAB308", books: "#8B5CF6", services: "#14B8A6", snacks: "#F43F5E", all: "#F97316" };
 
 const BANNERS = [
-  { bg: "linear-gradient(135deg,#1A1A2E,#0F3460)", title: "Welcome to KampusKart ⚡", sub: "Buy & sell anything on KU campus", emoji: "🔥", accent: "#F97316" },
+  { bg: "linear-gradient(135deg,#1A1A2E,#0F3460)", title: "Welcome to Shopmtaani ⚡", sub: "Buy & sell anything around campus", emoji: "🔥", accent: "#F97316" },
   { bg: "linear-gradient(135deg,#064E3B,#065F46)", title: "Campus Food 🍲", sub: "Fresh meals delivered daily", emoji: "🍽️", accent: "#34D399" },
   { bg: "linear-gradient(135deg,#1E1B4B,#312E81)", title: "Tech Deals 📱", sub: "Phones & laptops at student prices", emoji: "💻", accent: "#A5B4FC" },
 ];
 
 const fmt = n => `KSh ${Number(n).toLocaleString()}`;
+
+/* === QR CODE MODAL === */
+function QRModal({ url, title, onClose }) {
+  const canvasRef = useRef();
+  const [ready, setReady] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const existing = document.getElementById("qrcode-script");
+    const generate = () => {
+      if (canvasRef.current) {
+        canvasRef.current.innerHTML = "";
+        new window.QRCode(canvasRef.current, {
+          text: url, width: 200, height: 200,
+          colorDark: "#1A1A2E", colorLight: "#ffffff",
+          correctLevel: window.QRCode?.CorrectLevel?.H,
+        });
+        setReady(true);
+      }
+    };
+    if (window.QRCode) { generate(); return; }
+    if (existing) { existing.onload = generate; return; }
+    const script = document.createElement("script");
+    script.id = "qrcode-script";
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+    script.onload = generate;
+    document.head.appendChild(script);
+  }, [url]);
+
+  const handleDownload = () => {
+    const canvas = canvasRef.current?.querySelector("canvas");
+    if (!canvas) return;
+    const link = document.createElement("a");
+    link.download = `${(title || "store").replace(/\s+/g, "_")}_QR.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+
+  const handleCopy = () => {
+    navigator.clipboard?.writeText(url).then(() => {
+      setCopied(true); setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  return (
+    <>
+      <div onClick={onClose} style={{ position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",zIndex:9998,backdropFilter:"blur(4px)" }} />
+      <div style={{
+        position:"fixed",top:"50%",left:"50%",transform:"translate(-50%,-50%)",
+        zIndex:9999,width:"calc(100% - 40px)",maxWidth:320,
+        background:"var(--card)",borderRadius:22,padding:"24px 20px",
+        boxShadow:"0 20px 60px rgba(0,0,0,0.35)",animation:"installSlide 0.3s cubic-bezier(0.22,1,0.36,1) both"
+      }}>
+        <button onClick={onClose} style={{
+          position:"absolute",top:14,right:14,background:"var(--bg)",
+          border:"none",borderRadius:"50%",width:28,height:28,
+          display:"flex",alignItems:"center",justifyContent:"center",
+          cursor:"pointer",color:"var(--sub)",fontSize:"0.85rem"
+        }}>✕</button>
+        <div style={{ textAlign:"center",marginBottom:16 }}>
+          <div style={{ fontSize:"1.5rem",marginBottom:4 }}>📲</div>
+          <div style={{ fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:"1rem",color:"var(--txt)" }}>{title}'s Store</div>
+          <div style={{ fontSize: "0.72rem",color:"var(--sub)",marginTop:3 }}>Scan to view this store on Shopmtaani</div>
+        </div>
+        <div style={{
+          display:"flex",justifyContent:"center",alignItems:"center",
+          background:"#fff",borderRadius:16,padding:16,marginBottom:14,
+          minHeight:232,border:"2px solid var(--border)"
+        }}>
+          {!ready && <div style={{ color:"#888",fontSize:"0.8rem" }}>Generating QR...</div>}
+          <div ref={canvasRef} style={{ display:ready?"block":"none" }} />
+        </div>
+        <div style={{ fontSize:"0.65rem",color:"var(--sub)",textAlign:"center",marginBottom:14,wordBreak:"break-all",padding:"0 4px" }}>
+          🔗 {url.length > 52 ? url.slice(0,52)+"…" : url}
+        </div>
+        <div style={{ display:"flex",gap:8 }}>
+          <button onClick={handleCopy} style={{
+            flex:1,background:copied?"#F0FFF4":"var(--bg)",border:"1px solid var(--border)",borderRadius:12,
+            padding:"11px",cursor:"pointer",fontFamily:"'Outfit',sans-serif",
+            fontWeight:700,fontSize:"0.8rem",color:copied?"#22C55E":"var(--txt)",transition:"all 0.2s"
+          }}>{copied?"✅ Copied!":"📋 Copy Link"}</button>
+          <button onClick={handleDownload} style={{
+            flex:1,background:"linear-gradient(135deg,#1A1A2E,#0F3460)",border:"none",borderRadius:12,
+            padding:"11px",cursor:"pointer",fontFamily:"'Outfit',sans-serif",
+            fontWeight:700,fontSize:"0.8rem",color:"#fff"
+          }}>⬇️ Save QR</button>
+        </div>
+      </div>
+    </>
+  );
+}
+
 
 function getEmoji(item) {
   const t = (item.title || "").toLowerCase();
@@ -263,9 +355,9 @@ function Splash({ done }) {
           fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "2.8rem",
           letterSpacing: "-0.04em", background: "linear-gradient(135deg,#F97316,#FBBF24)",
           WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent"
-        }}>KampusKart</div>
+        }}>Shopmtaani</div>
         <div style={{ color: "rgba(255,255,255,0.45)", fontSize: "0.88rem", marginTop: 8 }}>
-          🎓 Kenyatta University's Marketplace
+          🎓 Your Campus & Mtaa Marketplace
         </div>
       </div>
       <div style={{ position: "absolute", bottom: 56, display: "flex", gap: 6 }}>
@@ -388,7 +480,7 @@ function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
             fontSize: isMobile ? "1rem" : "1.1rem",
             lineHeight: 1.2
           }}>
-            Install KampusKart
+            Install Shopmtaani
           </div>
           <div style={{ 
             fontSize: isMobile ? "0.75rem" : "0.8rem", 
@@ -600,7 +692,7 @@ function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore }) {
           </div>
           <div style={{ display: "flex", gap: 10 }}>
             {item.seller_phone && (
-              <a href={`https://wa.me/254${item.seller_phone.replace(/^0/, "")}?text=Hi ${item.seller_name?.split(" ")[0]}! I saw your "${item.title}" on KampusKart for ${fmt(item.price)}. Still available? 😊`}
+              <a href={`https://wa.me/254${item.seller_phone.replace(/^0/, "")}?text=Hi ${item.seller_name?.split(" ")[0]}! I saw your "${item.title}" on Shopmtaani for ${fmt(item.price)}. Still available? 😊`}
                 target="_blank" rel="noopener noreferrer"
                 style={{
                   flex: 1, background: "#22C55E", color: "#fff", borderRadius: 14, padding: "14px",
@@ -705,7 +797,7 @@ function AuthSheet({ onClose, onAuth, toast }) {
         if (!f.name || !f.email || !f.pass) { setErr("Please fill all fields"); setLoading(false); return; }
         const user = await api.auth.register({ name: f.name, email: f.email, password: f.pass, phone: f.phone });
         onAuth(user);
-        toast(`Welcome to KampusKart, ${user.name.split(" ")[0]}! 🎉`, "success");
+        toast(`Welcome to Shopmtaani, ${user.name.split(" ")[0]}! 🎉`, "success");
       }
       onClose();
     } catch (e) { setErr(e.message); }
@@ -734,7 +826,7 @@ function AuthSheet({ onClose, onAuth, toast }) {
           <div style={{
             fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.25rem",
             background: "linear-gradient(135deg,#F97316,#FBBF24)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent"
-          }}>KampusKart</div>
+          }}>Shopmtaani</div>
           <div style={{ fontSize: "0.78rem", color: "var(--sub)", marginTop: 3 }}>KU's #1 Student Marketplace</div>
         </div>
         <div style={{ display: "flex", background: "var(--bg)", borderRadius: 12, padding: 3, marginBottom: 18 }}>
@@ -900,11 +992,14 @@ function PostSheet({ onClose, onPost, user, toast, editItem = null }) {
   );
 }
 
-/* === MY LISTINGS === */
-function MyListings({ user, toast, onEdit, onDelete }) {
+/* === SELLER DASHBOARD === */
+function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(null);
+  const [outOfStock, setOutOfStock] = useState({});
+  const [dashTab, setDashTab] = useState("listings");
+  const [showQR, setShowQR] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -912,6 +1007,11 @@ function MyListings({ user, toast, onEdit, onDelete }) {
     api.listings.getUserListings(user.id)
       .then(data => { setListings(data); setLoading(false); })
       .catch(() => setLoading(false));
+    // Load saved out-of-stock state
+    try {
+      const saved = JSON.parse(localStorage.getItem(`oos_${user.id}`) || "{}");
+      setOutOfStock(saved);
+    } catch {}
   }, [user]);
 
   const handleDelete = async (item) => {
@@ -926,54 +1026,151 @@ function MyListings({ user, toast, onEdit, onDelete }) {
     setDeleting(null);
   };
 
-  if (loading) return <div style={{ padding: "20px 0" }}>{[1, 2].map(i => <SkeletonCard key={i} />)}</div>;
+  const toggleStock = (id) => {
+    setOutOfStock(prev => {
+      const updated = { ...prev, [id]: !prev[id] };
+      try { localStorage.setItem(`oos_${user.id}`, JSON.stringify(updated)); } catch {}
+      toast(updated[id] ? "Marked as out of stock" : "Marked as available ✅", "info");
+      return updated;
+    });
+  };
 
-  if (listings.length === 0) return (
-    <div style={{ textAlign: "center", padding: "36px 20px", color: "var(--sub)" }}>
-      <div style={{ fontSize: "3rem", marginBottom: 10 }}>📭</div>
-      <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "var(--txt)", marginBottom: 4 }}>No listings yet</div>
-      <div style={{ fontSize: "0.8rem" }}>Tap ➕ to post your first item!</div>
-    </div>
-  );
+  const totalValue = listings.reduce((sum, l) => sum + Number(l.price || 0), 0);
+  const activeCount = listings.filter(l => !outOfStock[l.id]).length;
+  const oosCount = listings.filter(l => outOfStock[l.id]).length;
+
+  const stats = [
+    { icon: "🛍️", label: "Total Listings", value: listings.length, color: "#6366F1", bg: "#EEF2FF" },
+    { icon: "✅", label: "Active", value: activeCount, color: "#22C55E", bg: "#F0FFF4" },
+    { icon: "📦", label: "Out of Stock", value: oosCount, color: "#F97316", bg: "#FFF7ED" },
+    { icon: "💰", label: "Total Value", value: `KSh ${Number(totalValue).toLocaleString()}`, color: "#0EA5E9", bg: "#F0F9FF", small: true },
+  ];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      {listings.map((item, i) => {
-        const color = CC[item.category] || "#F97316";
-        return (
-          <div key={item.id} style={{
-            background: "var(--card)", borderRadius: 14, border: "1px solid var(--border)",
-            display: "flex", alignItems: "center", gap: 12, padding: 12,
-            animation: `fadeUp 0.3s ${i * 0.06}s both`
+    <div>
+      {/* Stats Grid */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
+        {stats.map((s, i) => (
+          <div key={s.label} style={{
+            background: s.bg, borderRadius: 14, padding: "14px 14px",
+            animation: `fadeUp 0.3s ${i * 0.06}s both`,
+            border: `1px solid ${s.color}22`
           }}>
+            <div style={{ fontSize: "1.4rem", marginBottom: 6 }}>{s.icon}</div>
             <div style={{
-              width: 58, height: 58, borderRadius: 10, flexShrink: 0, overflow: "hidden",
-              background: `${color}15`, display: "flex", alignItems: "center", justifyContent: "center"
-            }}>
-              {item.image_url
-                ? <img src={item.image_url} alt={item.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                : <span style={{ fontSize: "1.8rem" }}>{getEmoji(item)}</span>
-              }
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--txt)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.title}</div>
-              <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "#F97316", fontSize: "0.82rem", marginTop: 2 }}>{fmt(item.price)}</div>
-              <div style={{ fontSize: "0.68rem", color: "var(--sub)", marginTop: 2 }}>📍 {item.location || "KU Campus"}</div>
-            </div>
-            <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-              <button onClick={() => onEdit(item)} style={{
-                background: "#EEF2FF", border: "none", borderRadius: 8, padding: "7px 10px",
-                cursor: "pointer", color: "#6366F1", fontWeight: 800, fontSize: "0.8rem"
-              }}>✏️</button>
-              <button onClick={() => handleDelete(item)} disabled={deleting === item.id} style={{
-                background: "#FFF0F0", border: "none", borderRadius: 8, padding: "7px 10px",
-                cursor: "pointer", color: "#EF4444", fontWeight: 800, fontSize: "0.8rem",
-                opacity: deleting === item.id ? 0.5 : 1
-              }}>{deleting === item.id ? "..." : "🗑️"}</button>
-            </div>
+              fontFamily: "'Outfit',sans-serif", fontWeight: 900,
+              fontSize: s.small ? "0.95rem" : "1.4rem", color: s.color, lineHeight: 1
+            }}>{loading ? "—" : s.value}</div>
+            <div style={{ fontSize: "0.7rem", color: s.color, fontWeight: 600, marginTop: 3, opacity: 0.75 }}>{s.label}</div>
           </div>
-        );
-      })}
+        ))}
+      </div>
+
+      {/* Share Store Banner */}
+      {showQR && <QRModal url={getShareableStoreLink(user.id)} title={user.name} onClose={() => setShowQR(false)} />}
+      <div onClick={() => setShowQR(true)} style={{
+        background: "linear-gradient(135deg,#1A1A2E,#0F3460)", borderRadius: 14,
+        padding: "14px 16px", marginBottom: 16, display: "flex", alignItems: "center",
+        gap: 12, cursor: "pointer", border: "1px solid rgba(99,102,241,0.3)"
+      }}>
+        <div style={{
+          width: 40, height: 40, borderRadius: "50%", background: "rgba(99,102,241,0.25)",
+          display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.3rem", flexShrink: 0
+        }}>🔗</div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "#fff", fontSize: "0.88rem" }}>Share Your Store</div>
+          <div style={{ fontSize: "0.72rem", color: "rgba(255,255,255,0.5)", marginTop: 2 }}>Send your store link or QR to customers</div>
+        </div>
+        <span style={{ color: "rgba(255,255,255,0.4)", fontSize: "1.1rem" }}>›</span>
+      </div>
+
+      {/* Tab switcher */}
+      <div style={{ display: "flex", background: "var(--bg)", borderRadius: 12, padding: 3, marginBottom: 14 }}>
+        {[["listings", "🛍️ All Items"], ["active", "✅ Active"], ["oos", "📦 Out of Stock"]].map(([t, l]) => (
+          <button key={t} onClick={() => setDashTab(t)} style={{
+            flex: 1, background: dashTab === t ? "var(--card)" : "transparent", border: "none",
+            borderRadius: 9, padding: "8px 4px", fontFamily: "'Outfit',sans-serif", fontWeight: 700,
+            fontSize: "0.72rem", color: dashTab === t ? "var(--txt)" : "var(--sub)", cursor: "pointer",
+            boxShadow: dashTab === t ? "0 1px 6px rgba(0,0,0,0.09)" : "none", transition: "all 0.15s"
+          }}>{l}</button>
+        ))}
+      </div>
+
+      {/* Listings */}
+      {loading ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {[1, 2].map(i => <SkeletonCard key={i} />)}
+        </div>
+      ) : listings.length === 0 ? (
+        <div style={{ textAlign: "center", padding: "36px 20px", color: "var(--sub)" }}>
+          <div style={{ fontSize: "3rem", marginBottom: 10 }}>📭</div>
+          <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "var(--txt)", marginBottom: 4 }}>No listings yet</div>
+          <div style={{ fontSize: "0.8rem" }}>Tap ➕ to post your first item!</div>
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {listings
+            .filter(item => {
+              if (dashTab === "active") return !outOfStock[item.id];
+              if (dashTab === "oos") return !!outOfStock[item.id];
+              return true;
+            })
+            .map((item, i) => {
+              const color = CC[item.category] || "#F97316";
+              const isOOS = !!outOfStock[item.id];
+              return (
+                <div key={item.id} style={{
+                  background: "var(--card)", borderRadius: 14, border: `1px solid ${isOOS ? "#F9731622" : "var(--border)"}`,
+                  padding: 12, animation: `fadeUp 0.3s ${i * 0.05}s both`,
+                  opacity: isOOS ? 0.75 : 1
+                }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <div style={{
+                      width: 58, height: 58, borderRadius: 10, flexShrink: 0, overflow: "hidden",
+                      background: `${color}15`, display: "flex", alignItems: "center", justifyContent: "center",
+                      position: "relative"
+                    }}>
+                      {item.image_url
+                        ? <img src={item.image_url} alt={item.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        : <span style={{ fontSize: "1.8rem" }}>{getEmoji(item)}</span>
+                      }
+                      {isOOS && (
+                        <div style={{
+                          position: "absolute", inset: 0, background: "rgba(0,0,0,0.45)",
+                          display: "flex", alignItems: "center", justifyContent: "center",
+                          borderRadius: 10, fontSize: "0.55rem", fontWeight: 800, color: "#fff", textAlign: "center", lineHeight: 1.2
+                        }}>OUT OF<br/>STOCK</div>
+                      )}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--txt)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.title}</div>
+                      <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "#F97316", fontSize: "0.82rem", marginTop: 2 }}>{fmt(item.price)}</div>
+                      <div style={{ fontSize: "0.68rem", color: "var(--sub)", marginTop: 2 }}>📍 {item.location || "Campus"}</div>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 5, flexShrink: 0 }}>
+                      <div style={{ display: "flex", gap: 5 }}>
+                        <button onClick={() => onEdit(item)} style={{
+                          background: "#EEF2FF", border: "none", borderRadius: 8, padding: "6px 9px",
+                          cursor: "pointer", color: "#6366F1", fontWeight: 800, fontSize: "0.78rem"
+                        }}>✏️</button>
+                        <button onClick={() => handleDelete(item)} disabled={deleting === item.id} style={{
+                          background: "#FFF0F0", border: "none", borderRadius: 8, padding: "6px 9px",
+                          cursor: "pointer", color: "#EF4444", fontWeight: 800, fontSize: "0.78rem",
+                          opacity: deleting === item.id ? 0.5 : 1
+                        }}>{deleting === item.id ? "..." : "🗑️"}</button>
+                      </div>
+                      <button onClick={() => toggleStock(item.id)} style={{
+                        background: isOOS ? "#F0FFF4" : "#FFF7ED", border: "none", borderRadius: 8,
+                        padding: "5px 6px", cursor: "pointer", fontSize: "0.62rem", fontWeight: 800,
+                        color: isOOS ? "#22C55E" : "#F97316", whiteSpace: "nowrap"
+                      }}>{isOOS ? "✅ In Stock" : "📦 OOS"}</button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+      )}
     </div>
   );
 }
@@ -983,6 +1180,7 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [showQR, setShowQR] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -994,7 +1192,7 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
   const handleShare = () => {
     const link = getShareableStoreLink(sellerId);
     if (navigator.share) {
-      navigator.share({ title: `${sellerName}'s Store on KampusKart`, url: link });
+      navigator.share({ title: `${sellerName}'s Store on Shopmtaani`, url: link });
     } else {
       navigator.clipboard.writeText(link).then(() => {
         setCopied(true);
@@ -1006,6 +1204,7 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
 
   return (
     <div className="fu" style={{ paddingBottom: 80 }}>
+      {showQR && <QRModal url={getShareableStoreLink(sellerId)} title={sellerName} onClose={() => setShowQR(false)} />}
       <div style={{ background: "linear-gradient(135deg,#1A1A2E,#0F3460)", padding: "20px 16px 24px" }}>
         <button onClick={onBack} style={{
           background: "rgba(255,255,255,0.12)", border: "none", borderRadius: 10,
@@ -1026,14 +1225,19 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
               🏪 {loading ? "..." : listings.length} item{listings.length !== 1 ? "s" : ""} listed
             </div>
           </div>
-          <button onClick={handleShare} style={{
-            background: copied ? "#22C55E" : "rgba(255,255,255,0.15)",
-            border: "none", borderRadius: 12, padding: "9px 14px",
-            color: "#fff", cursor: "pointer", fontFamily: "'Outfit',sans-serif",
-            fontWeight: 700, fontSize: "0.78rem", transition: "background 0.2s"
-          }}>
-            {copied ? "✅ Copied!" : "🔗 Share"}
-          </button>
+          <div style={{ display:"flex", gap:6 }}>
+            <button onClick={() => setShowQR(true)} style={{
+              background:"rgba(255,255,255,0.15)", border:"none", borderRadius:12,
+              padding:"9px 11px", color:"#fff", cursor:"pointer",
+              fontFamily:"'Outfit',sans-serif", fontWeight:700, fontSize:"0.78rem"
+            }}>📲 QR</button>
+            <button onClick={handleShare} style={{
+              background: copied ? "#22C55E" : "rgba(255,255,255,0.15)",
+              border:"none", borderRadius:12, padding:"9px 11px",
+              color:"#fff", cursor:"pointer", fontFamily:"'Outfit',sans-serif",
+              fontWeight:700, fontSize:"0.78rem", transition:"background 0.2s"
+            }}>{copied ? "✅" : "🔗"}</button>
+          </div>
         </div>
       </div>
       <div style={{ padding: "14px 10px" }}>
@@ -1062,7 +1266,7 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
 }
 
 /* === MAIN APP === */
-export default function KampusKart() {
+export default function Shopmtaani() {
   const [splash, setSplash] = useState(true);
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1084,6 +1288,9 @@ export default function KampusKart() {
   const [showInstall, setShowInstall] = useState(false);
   const [accountTab, setAccountTab] = useState("overview");
   const [storePage, setStorePage] = useState(null);
+  const [nearMe, setNearMe] = useState(false);
+  const [userLocation, setUserLocation] = useState(null);
+  const [locationLoading, setLocationLoading] = useState(false);
   const rootRef = useRef();
 
   // Restore Supabase session on load
@@ -1128,7 +1335,7 @@ export default function KampusKart() {
     if (!installPrompt) {
       // Show manual install instructions
       const instructions = `
-📱 How to install KampusKart:
+📱 How to install Shopmtaani:
 
 Chrome/Android:
 1. Tap the 3 dots menu (⋮)
@@ -1149,7 +1356,7 @@ Edge/Firefox:
       installPrompt.prompt();
       const { outcome } = await installPrompt.userChoice;
       if (outcome === "accepted") {
-        showToast("KampusKart installed! 🎉", "success");
+        showToast("Shopmtaani installed! 🎉", "success");
         setShowInstall(false);
         setInstallPrompt(null);
       } else {
@@ -1161,11 +1368,20 @@ Edge/Firefox:
     }
   };
 
+  const shuffleArray = (arr) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
   const fetchListings = useCallback(async () => {
     setLoading(true); setError(null);
     try {
       const data = await api.listings.getAll({ category: cat === "all" ? null : cat, search: search || null });
-      setListings(data);
+      setListings(shuffleArray(data));
     } catch {
       setError("Couldn't load listings. Check your connection.");
     }
@@ -1206,11 +1422,49 @@ Edge/Firefox:
     if (!user) return;
     const link = getShareableStoreLink(user.id);
     if (navigator.share) {
-      navigator.share({ title: `${user.name}'s Store on KampusKart`, url: link });
+      navigator.share({ title: `${user.name}'s Store on Shopmtaani`, url: link });
     } else {
       navigator.clipboard.writeText(link).then(() => showToast("Store link copied! 🔗", "success"));
     }
   };
+
+  const handleNearMe = () => {
+    if (nearMe) { setNearMe(false); return; }
+    setLocationLoading(true);
+    navigator.geolocation?.getCurrentPosition(
+      (pos) => {
+        setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setNearMe(true);
+        setLocationLoading(false);
+      },
+      () => {
+        showToast("Couldn't get location. Enable GPS 📍", "error");
+        setLocationLoading(false);
+      },
+      { timeout: 8000 }
+    );
+    if (!navigator.geolocation) {
+      showToast("Location not supported on this device", "error");
+      setLocationLoading(false);
+    }
+  };
+
+  // Haversine distance in km
+  const getDistance = (lat1, lng1, lat2, lng2) => {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  };
+
+  // Filter listings by near me (within 5km) if enabled
+  const displayListings = nearMe && userLocation
+    ? listings.filter(item => {
+        if (!item.lat || !item.lng) return true; // show if no coords
+        return getDistance(userLocation.lat, userLocation.lng, item.lat, item.lng) <= 5;
+      })
+    : listings;
 
   if (splash) return <><style>{STYLES}</style><Splash done={() => setSplash(false)} /></>;
 
@@ -1229,7 +1483,7 @@ Edge/Firefox:
             color: "#fff", letterSpacing: "-0.03em", display: "flex", alignItems: "center", gap: 8
           }}>
             <KKLogo size={32} showBadge={false} onClick={closeStore} />
-            <span style={{ fontSize: "1.1rem" }}>KampusKart</span>
+            <span style={{ fontSize: "1.1rem" }}>Shopmtaani</span>
             {!storePage && (
               <span style={{
                 background: "#EF4444", color: "#fff", fontSize: "0.58rem", fontWeight: 800,
@@ -1295,6 +1549,17 @@ Edge/Firefox:
           <BannerCarousel />
           <div style={{ background: "var(--card)", marginTop: 8, paddingTop: 10, borderBottom: "1px solid var(--border)" }}>
             <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "0 12px 10px" }}>
+              {/* Near Me button */}
+              <button onClick={handleNearMe} style={{
+                background: nearMe ? "#1D9E75" : "var(--bg)", border: "none", borderRadius: 99,
+                padding: "7px 14px", display: "flex", alignItems: "center", gap: 5,
+                fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.77rem",
+                color: nearMe ? "#fff" : "var(--sub)", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
+                boxShadow: nearMe ? "0 3px 12px #1D9E7555" : "none", transition: "all 0.18s"
+              }}>
+                <span style={{ fontSize: "0.88rem" }}>{locationLoading ? "⏳" : "📍"}</span>
+                {locationLoading ? "Getting location..." : nearMe ? "Near Me ✓" : "Near Me"}
+              </button>
               {CATS.map(c => (
                 <button key={c.id} onClick={() => setCat(c.id)} style={{
                   background: cat === c.id ? c.color : "var(--bg)", border: "none", borderRadius: 99,
@@ -1311,10 +1576,10 @@ Edge/Firefox:
           <div style={{ padding: "14px 10px 4px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, padding: "0 2px" }}>
               <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "0.98rem", color: "var(--txt)" }}>
-                {cat === "all" ? "🛒 All Listings" : `${CATS.find(c => c.id === cat)?.emoji} ${CATS.find(c => c.id === cat)?.label}`}
+                {nearMe ? "📍 Near You" : cat === "all" ? "🛒 All Listings" : `${CATS.find(c => c.id === cat)?.emoji} ${CATS.find(c => c.id === cat)?.label}`}
               </div>
               <div style={{ fontSize: "0.75rem", color: "var(--sub)", fontWeight: 600 }}>
-                {loading ? "loading..." : error ? "error" : `${listings.length} items`}
+                {loading ? "loading..." : error ? "error" : `${displayListings.length} items${nearMe ? " · 📍 Near you" : ""}`}
               </div>
             </div>
             {error && !loading && (
@@ -1332,7 +1597,7 @@ Edge/Firefox:
                 {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
               </div>
             )}
-            {!loading && !error && listings.length === 0 && (
+            {!loading && !error && displayListings.length === 0 && (
               <div style={{ textAlign: "center", padding: "60px 20px", color: "var(--sub)" }}>
                 <div style={{ fontSize: "3.5rem", marginBottom: 10 }}>📭</div>
                 <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "var(--txt)", marginBottom: 6 }}>No listings yet</div>
@@ -1344,14 +1609,63 @@ Edge/Firefox:
                 }}>Post First Listing 🚀</button>
               </div>
             )}
-            {!loading && !error && listings.length > 0 && (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                {listings.map((item, i) => (
-                  <ProductCard key={item.id} item={item} delay={i * 0.035}
-                    onClick={setSelected} onWish={toggleWish}
-                    wished={!!wishlist.find(w => w.id === item.id)}
-                    onViewStore={viewStore} />
-                ))}
+            {!loading && !error && displayListings.length > 0 && (
+              <div>
+                {displayListings.slice(0, 1).map((item) => {
+                  const color = CC[item.category] || "#F97316";
+                  const emoji = getEmoji(item);
+                  return (
+                    <div key={item.id} className="card" onClick={() => setSelected(item)} style={{
+                      background: "var(--card)", borderRadius: 16, overflow: "hidden", cursor: "pointer",
+                      border: "1px solid var(--border)", marginBottom: 10,
+                      boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
+                      animation: "fadeUp 0.38s cubic-bezier(0.22,1,0.36,1) both"
+                    }}>
+                      <div style={{
+                        height: 180, background: `linear-gradient(135deg,${color}25,${color}08)`,
+                        display: "flex", alignItems: "center", justifyContent: "center", position: "relative"
+                      }}>
+                        {item.image_url
+                          ? <img src={item.image_url} alt={item.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                          : <span style={{ fontSize: "5rem" }}>{emoji}</span>
+                        }
+                        <div style={{
+                          position: "absolute", top: 10, left: 10, background: color,
+                          color: "#fff", borderRadius: 99, padding: "3px 10px", fontSize: "0.65rem", fontWeight: 800
+                        }}>{CATS.find(c => c.id === item.category)?.emoji} {item.category}</div>
+                        <button onClick={e => { e.stopPropagation(); toggleWish(item); }} style={{
+                          position: "absolute", top: 10, right: 10, background: "rgba(0,0,0,0.15)",
+                          border: "none", borderRadius: "50%", width: 32, height: 32,
+                          display: "flex", alignItems: "center", justifyContent: "center",
+                          fontSize: "1rem", cursor: "pointer"
+                        }}>{wishlist.find(w => w.id === item.id) ? "❤️" : "🤍"}</button>
+                        <div style={{
+                          position: "absolute", bottom: 10, left: 10, background: "#1D9E75",
+                          color: "#fff", borderRadius: 99, padding: "2px 9px", fontSize: "0.6rem", fontWeight: 800
+                        }}>✨ Latest</div>
+                      </div>
+                      <div style={{ padding: "12px 14px 14px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                        <div style={{ flex: 1, minWidth: 0, marginRight: 10 }}>
+                          <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--txt)", marginBottom: 3 }}>{item.title}</div>
+                          <div style={{ fontSize: "0.72rem", color: "var(--sub)" }}>📍 {item.location || "Campus"} · 🏪 {item.seller_name}</div>
+                        </div>
+                        <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.1rem", color: "#F97316", flexShrink: 0 }}>
+                          {fmt(item.price)}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                {displayListings.length > 1 && (
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                    {displayListings.slice(1).map((item, i) => (
+                      <ProductCard key={item.id} item={item} delay={i * 0.035}
+                        onClick={setSelected} onWish={toggleWish}
+                        wished={!!wishlist.find(w => w.id === item.id)}
+                        onViewStore={viewStore} />
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -1396,7 +1710,7 @@ Edge/Firefox:
                 <div style={{ flex: 1 }}>
                   <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#fff", fontSize: "1.05rem" }}>{user.name}</div>
                   <div style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.8rem" }}>{user.email}</div>
-                  <div style={{ marginTop: 6, background: "rgba(255,255,255,0.2)", display: "inline-block", borderRadius: 99, padding: "2px 10px", fontSize: "0.7rem", color: "#fff", fontWeight: 700 }}>🎓 KU Student</div>
+                  <div style={{ marginTop: 6, background: "rgba(255,255,255,0.2)", display: "inline-block", borderRadius: 99, padding: "2px 10px", fontSize: "0.7rem", color: "#fff", fontWeight: 700 }}>🏪 Shopmtaani Seller</div>
                 </div>
                 <button onClick={handleShareMyStore} style={{
                   background: "rgba(255,255,255,0.2)", border: "none", borderRadius: 12,
@@ -1410,15 +1724,13 @@ Edge/Firefox:
               </div>
 
               <div style={{ display: "flex", background: "var(--bg)", borderRadius: 12, padding: 3, marginBottom: 14 }}>
-                {["overview", "listings"].map(t => (
+                {[["overview", "👤 Account"], ["seller", "🏪 My Store"]].map(([t, l]) => (
                   <button key={t} onClick={() => setAccountTab(t)} style={{
                     flex: 1, background: accountTab === t ? "var(--card)" : "transparent", border: "none",
                     borderRadius: 9, padding: "9px", fontFamily: "'Outfit',sans-serif", fontWeight: 700,
                     fontSize: "0.82rem", color: accountTab === t ? "var(--txt)" : "var(--sub)", cursor: "pointer",
                     boxShadow: accountTab === t ? "0 1px 6px rgba(0,0,0,0.09)" : "none", transition: "all 0.15s"
-                  }}>
-                    {t === "overview" ? "👤 Overview" : "🛍️ My Listings"}
-                  </button>
+                  }}>{l}</button>
                 ))}
               </div>
 
@@ -1433,9 +1745,7 @@ Edge/Firefox:
                     <div key={l} onClick={() => {
                       if (l === "Wishlist") setNavTab("wishlist");
                       else if (l === "Dark Mode") setDark(d => !d);
-                      else if (l === "Install App") {
-                        setShowInstall(true);
-                      }
+                      else if (l === "Install App") setShowInstall(true);
                     }} style={{
                       background: "var(--card)", borderRadius: 14, padding: "15px 16px", marginBottom: 8,
                       display: "flex", alignItems: "center", gap: 12, cursor: "pointer",
@@ -1458,18 +1768,19 @@ Edge/Firefox:
                 </div>
               )}
 
-              {accountTab === "listings" && (
-                <MyListings user={user} toast={showToast}
+              {accountTab === "seller" && (
+                <SellerDashboard user={user} toast={showToast}
                   onEdit={item => { setEditItem(item); setShowPost(true); }}
-                  onDelete={handleDeleteFromMain} />
+                  onDelete={handleDeleteFromMain}
+                  onShareStore={handleShareMyStore} />
               )}
             </div>
           ) : (
             <div style={{ textAlign: "center", padding: "60px 20px" }}>
               <div style={{ fontSize: "4rem", marginBottom: 12 }}>👤</div>
-              <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.2rem", color: "var(--txt)", marginBottom: 6 }}>Join KampusKart</div>
+              <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.2rem", color: "var(--txt)", marginBottom: 6 }}>Join Shopmtaani</div>
               <div style={{ fontSize: "0.83rem", color: "var(--sub)", marginBottom: 24, lineHeight: 1.6 }}>
-                Post listings, save favourites and connect with KU students.
+                Post listings, save favourites and connect with students & local sellers.
               </div>
               <button onClick={() => setShowAuth(true)} className="agrad" style={{
                 border: "none", borderRadius: 14, padding: "14px 36px", color: "#fff",
