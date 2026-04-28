@@ -319,7 +319,8 @@ const STYLES = `
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 :root{--org:#F97316;--card:#fff;--bg:#F2F2F2;--txt:#1A1A1A;--sub:#888;--border:#EBEBEB;}
 [data-dark="true"]{--bg:#0F0F0F;--card:#1C1C1E;--txt:#F5F5F5;--sub:#999;--border:#2C2C2E;}
-body{background:var(--bg);transition:background 0.3s;font-family:'Plus Jakarta Sans',sans-serif;}
+html,body{width:100%;max-width:100vw;overflow-x:hidden;background:var(--bg);transition:background 0.3s;font-family:'Plus Jakarta Sans',sans-serif;}
+#root{width:100%;max-width:100vw;overflow-x:hidden;}
 ::-webkit-scrollbar{display:none;}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
@@ -579,10 +580,7 @@ function ProductCard({ item, onClick, onWish, wished, delay = 0, onViewStore }) 
     <div className="card" onClick={() => onClick(item)} style={{
       background: "var(--card)", borderRadius: 14, overflow: "hidden", cursor: "pointer",
       border: "1px solid var(--border)", boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-      animation: `fadeUp 0.38s cubic-bezier(0.22,1,0.36,1) ${delay}s both`,
-      width: "100%",
-      maxWidth: "100%",
-      boxSizing: "border-box"
+      animation: `fadeUp 0.38s cubic-bezier(0.22,1,0.36,1) ${delay}s both`
     }}>
       <div style={{
         height: 132, background: `linear-gradient(135deg,${color}20,${color}06)`,
@@ -1485,8 +1483,7 @@ Edge/Firefox:
   return (
     <div ref={rootRef} data-dark={dark} style={{
       fontFamily: "'Plus Jakarta Sans',sans-serif", background: "var(--bg)",
-      minHeight: "100vh", maxWidth: 480, margin: "0 auto", position: "relative", paddingBottom: 76,
-      overflowX: "hidden", width: "100%"
+      minHeight: "100vh", width: "100%", maxWidth: 480, margin: "0 auto", position: "relative", paddingBottom: 76, overflowX: "hidden"
     }}>
       <style>{STYLES}</style>
 
@@ -1672,13 +1669,7 @@ Edge/Firefox:
                   );
                 })}
                 {displayListings.length > 1 && (
-                  <div style={{ 
-                    display: "grid", 
-                    gridTemplateColumns: "1fr 1fr", 
-                    gap: 10,
-                    width: "100%",
-                    boxSizing: "border-box"
-                  }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                     {displayListings.slice(1).map((item, i) => (
                       <ProductCard key={item.id} item={item} delay={i * 0.035}
                         onClick={setSelected} onWish={toggleWish}
@@ -1703,13 +1694,7 @@ Edge/Firefox:
               <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "var(--txt)" }}>No saved items</div>
               <div style={{ fontSize: "0.82rem", marginTop: 4 }}>Tap 🤍 on any listing to save it</div>
             </div>
-            : <div style={{ 
-              display: "grid", 
-              gridTemplateColumns: "1fr 1fr", 
-              gap: 10,
-              width: "100%",
-              boxSizing: "border-box"
-            }}>
+            : <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               {wishlist.map((item, i) => (
                 <ProductCard key={item.id} item={item} delay={i * 0.05}
                   onClick={setSelected} onWish={toggleWish} wished={true} onViewStore={viewStore} />
@@ -1822,7 +1807,7 @@ Edge/Firefox:
       {!storePage && (
         <div style={{
           position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)",
-          width: "100%", maxWidth: 480, background: "var(--card)", borderTop: "1px solid var(--border)",
+          width: "100%", maxWidth: 480, overflowX: "hidden", background: "var(--card)", borderTop: "1px solid var(--border)",
           display: "flex", zIndex: 300, boxShadow: "0 -4px 24px rgba(0,0,0,0.08)"
         }}>
           {[
