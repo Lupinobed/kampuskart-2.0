@@ -1011,7 +1011,6 @@ function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
   const [deleting, setDeleting] = useState(null);
   const [outOfStock, setOutOfStock] = useState({});
   const [dashTab, setDashTab] = useState("listings");
-  const [showQR, setShowQR] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -1076,24 +1075,6 @@ function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
             <div style={{ fontSize: "0.7rem", color: s.color, fontWeight: 600, marginTop: 3, opacity: 0.75 }}>{s.label}</div>
           </div>
         ))}
-      </div>
-
-      {/* Share Store Banner */}
-      {showQR && <QRModal url={getShareableStoreLink(user.id)} title={user.name} onClose={() => setShowQR(false)} />}
-      <div onClick={() => setShowQR(true)} style={{
-        background: "linear-gradient(135deg,#1E3A8A,#2563EB)", borderRadius: 14,
-        padding: "14px 16px", marginBottom: 16, display: "flex", alignItems: "center",
-        gap: 12, cursor: "pointer", border: "1px solid rgba(30,58,138,0.3)"
-      }}>
-        <div style={{
-          width: 40, height: 40, borderRadius: "50%", background: "rgba(30,58,138,0.25)",
-          display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.3rem", flexShrink: 0
-        }}>�</div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "#fff", fontSize: "0.88rem" }}>Share Your Store</div>
-          <div style={{ fontSize: "0.72rem", color: "rgba(255,255,255,0.7)", marginTop: 2 }}>Generate QR code or share link</div>
-        </div>
-        <span style={{ color: "rgba(255,255,255,0.6)", fontSize: "1.1rem" }}>›</span>
       </div>
 
       {/* Tab switcher */}
@@ -1192,7 +1173,6 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
-  const [showQR, setShowQR] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -1216,7 +1196,6 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
 
   return (
     <div className="fu" style={{ paddingBottom: 80 }}>
-      {showQR && <QRModal url={getShareableStoreLink(sellerId)} title={sellerName} onClose={() => setShowQR(false)} />}
       <div style={{ background: "linear-gradient(135deg,#1A1A2E,#0F3460)", padding: "20px 16px 24px" }}>
         <button onClick={onBack} style={{
           background: "rgba(255,255,255,0.12)", border: "none", borderRadius: 10,
@@ -1238,17 +1217,13 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
             </div>
           </div>
           <div style={{ display:"flex", gap:6 }}>
-            <button onClick={() => setShowQR(true)} style={{
+            <button onClick={handleShare} style={{
               background:"rgba(255,255,255,0.15)", border:"none", borderRadius:12,
               padding:"9px 11px", color:"#fff", cursor:"pointer",
               fontFamily:"'Outfit',sans-serif", fontWeight:700, fontSize:"0.78rem"
-            }}>📲 QR</button>
-            <button onClick={handleShare} style={{
-              background: copied ? "#22C55E" : "rgba(255,255,255,0.15)",
-              border:"none", borderRadius:12, padding:"9px 11px",
-              color:"#fff", cursor:"pointer", fontFamily:"'Outfit',sans-serif",
-              fontWeight:700, fontSize:"0.78rem", transition:"background 0.2s"
-            }}>{copied ? "✅" : "🔗"}</button>
+            }}>
+              {copied ? "✓ Copied" : "📤 Share"}
+            </button>
           </div>
         </div>
       </div>
@@ -1724,6 +1699,15 @@ Edge/Firefox:
                   <div style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.8rem" }}>{user.email}</div>
                   <div style={{ marginTop: 6, background: "rgba(255,255,255,0.2)", display: "inline-block", borderRadius: 99, padding: "2px 10px", fontSize: "0.7rem", color: "#fff", fontWeight: 700 }}>🏪 ShopmTaani Seller</div>
                 </div>
+                <button onClick={handleShareMyStore} style={{
+                  background: "rgba(255,255,255,0.2)", border: "none", borderRadius: 12,
+                  padding: "9px 12px", color: "#fff", cursor: "pointer",
+                  fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.72rem",
+                  display: "flex", flexDirection: "column", alignItems: "center", gap: 3, flexShrink: 0
+                }}>
+                  <span style={{ fontSize: "1.2rem" }}>🔗</span>
+                  <span>Share Store</span>
+                </button>
               </div>
 
               <div style={{ display: "flex", background: "var(--bg)", borderRadius: 12, padding: 3, marginBottom: 14 }}>
@@ -1735,6 +1719,23 @@ Edge/Firefox:
                     boxShadow: accountTab === t ? "0 1px 6px rgba(0,0,0,0.09)" : "none", transition: "all 0.15s"
                   }}>{l}</button>
                 ))}
+              </div>
+
+              {/* Share Store Banner */}
+              <div onClick={handleShareMyStore} style={{
+                background: "linear-gradient(135deg,#1A1A2E,#0F3460)", borderRadius: 14,
+                padding: "14px 16px", marginBottom: 16, display: "flex", alignItems: "center",
+                gap: 12, cursor: "pointer", border: "1px solid rgba(99,102,241,0.3)"
+              }}>
+                <div style={{
+                  width: 40, height: 40, borderRadius: "50%", background: "rgba(99,102,241,0.25)",
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.3rem", flexShrink: 0
+                }}>🔗</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "#fff", fontSize: "0.88rem" }}>Share Your Store</div>
+                  <div style={{ fontSize: "0.72rem", color: "rgba(255,255,255,0.5)", marginTop: 2 }}>Send your store link to customers</div>
+                </div>
+                <span style={{ color: "rgba(255,255,255,0.4)", fontSize: "1.1rem" }}>›</span>
               </div>
 
               {accountTab === "overview" && (
