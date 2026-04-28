@@ -579,7 +579,10 @@ function ProductCard({ item, onClick, onWish, wished, delay = 0, onViewStore }) 
     <div className="card" onClick={() => onClick(item)} style={{
       background: "var(--card)", borderRadius: 14, overflow: "hidden", cursor: "pointer",
       border: "1px solid var(--border)", boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-      animation: `fadeUp 0.38s cubic-bezier(0.22,1,0.36,1) ${delay}s both`
+      animation: `fadeUp 0.38s cubic-bezier(0.22,1,0.36,1) ${delay}s both`,
+      width: "100%",
+      maxWidth: "100%",
+      boxSizing: "border-box"
     }}>
       <div style={{
         height: 132, background: `linear-gradient(135deg,${color}20,${color}06)`,
@@ -1482,7 +1485,8 @@ Edge/Firefox:
   return (
     <div ref={rootRef} data-dark={dark} style={{
       fontFamily: "'Plus Jakarta Sans',sans-serif", background: "var(--bg)",
-      minHeight: "100vh", maxWidth: 480, margin: "0 auto", position: "relative", paddingBottom: 76
+      minHeight: "100vh", maxWidth: 480, margin: "0 auto", position: "relative", paddingBottom: 76,
+      overflowX: "hidden", width: "100%"
     }}>
       <style>{STYLES}</style>
 
@@ -1668,7 +1672,13 @@ Edge/Firefox:
                   );
                 })}
                 {displayListings.length > 1 && (
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                  <div style={{ 
+                    display: "grid", 
+                    gridTemplateColumns: "1fr 1fr", 
+                    gap: 10,
+                    width: "100%",
+                    boxSizing: "border-box"
+                  }}>
                     {displayListings.slice(1).map((item, i) => (
                       <ProductCard key={item.id} item={item} delay={i * 0.035}
                         onClick={setSelected} onWish={toggleWish}
@@ -1693,7 +1703,13 @@ Edge/Firefox:
               <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "var(--txt)" }}>No saved items</div>
               <div style={{ fontSize: "0.82rem", marginTop: 4 }}>Tap 🤍 on any listing to save it</div>
             </div>
-            : <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            : <div style={{ 
+              display: "grid", 
+              gridTemplateColumns: "1fr 1fr", 
+              gap: 10,
+              width: "100%",
+              boxSizing: "border-box"
+            }}>
               {wishlist.map((item, i) => (
                 <ProductCard key={item.id} item={item} delay={i * 0.05}
                   onClick={setSelected} onWish={toggleWish} wished={true} onViewStore={viewStore} />
