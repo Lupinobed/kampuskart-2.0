@@ -176,7 +176,7 @@ const CATS = [
 const CC = { fashion: "#EC4899", phones: "#6366F1", laptops: "#0EA5E9", food: "#22C55E", household: "#EAB308", books: "#8B5CF6", services: "#14B8A6", snacks: "#F43F5E", all: "#F97316" };
 
 const BANNERS = [
-  { bg: "linear-gradient(135deg,#1A1A2E,#0F3460)", title: "Welcome to Shopmtaani ⚡", sub: "Buy & sell anything around campus", emoji: "🔥", accent: "#F97316" },
+  { bg: "linear-gradient(135deg,#1A1A2E,#0F3460)", title: "Welcome to ShopmTaani ⚡", sub: "Buy & sell anything around campus", emoji: "🔥", accent: "#F97316" },
   { bg: "linear-gradient(135deg,#064E3B,#065F46)", title: "Campus Food 🍲", sub: "Fresh meals delivered daily", emoji: "🍽️", accent: "#34D399" },
   { bg: "linear-gradient(135deg,#1E1B4B,#312E81)", title: "Tech Deals 📱", sub: "Phones & laptops at student prices", emoji: "💻", accent: "#A5B4FC" },
 ];
@@ -194,8 +194,9 @@ function QRModal({ url, title, onClose }) {
     const generate = () => {
       if (canvasRef.current) {
         canvasRef.current.innerHTML = "";
+        const size = Math.min(window.innerWidth - 100, 200);
         new window.QRCode(canvasRef.current, {
-          text: url, width: 200, height: 200,
+          text: url, width: size, height: size,
           colorDark: "#1A1A2E", colorLight: "#ffffff",
           correctLevel: window.QRCode?.CorrectLevel?.H,
         });
@@ -230,43 +231,50 @@ function QRModal({ url, title, onClose }) {
     <>
       <div onClick={onClose} style={{ position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",zIndex:9998,backdropFilter:"blur(4px)" }} />
       <div style={{
-        position:"fixed",top:"50%",left:"50%",transform:"translate(-50%,-50%)",
-        zIndex:9999,width:"calc(100% - 40px)",maxWidth:320,
-        background:"var(--card)",borderRadius:22,padding:"24px 20px",
-        boxShadow:"0 20px 60px rgba(0,0,0,0.35)",animation:"installSlide 0.3s cubic-bezier(0.22,1,0.36,1) both"
+        position:"fixed",
+        top:"50%",left:"50%",transform:"translate(-50%,-50%)",
+        zIndex:9999,
+        width:"calc(100% - 32px)",maxWidth:340,
+        maxHeight:"calc(100vh - 40px)",
+        overflowY:"auto",
+        background:"var(--card)",borderRadius:22,padding:"18px 16px 16px",
+        boxShadow:"0 20px 60px rgba(0,0,0,0.35)",
+        animation:"installSlide 0.3s cubic-bezier(0.22,1,0.36,1) both"
       }}>
         <button onClick={onClose} style={{
-          position:"absolute",top:14,right:14,background:"var(--bg)",
+          position:"absolute",top:12,right:12,background:"var(--bg)",
           border:"none",borderRadius:"50%",width:28,height:28,
           display:"flex",alignItems:"center",justifyContent:"center",
-          cursor:"pointer",color:"var(--sub)",fontSize:"0.85rem"
+          cursor:"pointer",color:"var(--sub)",fontSize:"0.85rem",zIndex:1
         }}>✕</button>
-        <div style={{ textAlign:"center",marginBottom:16 }}>
-          <div style={{ fontSize:"1.5rem",marginBottom:4 }}>📲</div>
-          <div style={{ fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:"1rem",color:"var(--txt)" }}>{title}'s Store</div>
-          <div style={{ fontSize: "0.72rem",color:"var(--sub)",marginTop:3 }}>Scan to view this store on Shopmtaani</div>
+        <div style={{ textAlign:"center",marginBottom:10 }}>
+          <div style={{ fontSize:"1.3rem",marginBottom:3 }}>📲</div>
+          <div style={{ fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:"0.95rem",color:"var(--txt)",paddingRight:30 }}>
+            {(title && !title.includes("@")) ? title : title?.split("@")[0]}'s Store
+          </div>
+          <div style={{ fontSize:"0.7rem",color:"var(--sub)",marginTop:2 }}>Scan to view this store on ShopmTaani</div>
         </div>
         <div style={{
           display:"flex",justifyContent:"center",alignItems:"center",
-          background:"#fff",borderRadius:16,padding:16,marginBottom:14,
-          minHeight:232,border:"2px solid var(--border)"
+          background:"#fff",borderRadius:14,padding:12,marginBottom:10,
+          border:"2px solid var(--border)"
         }}>
-          {!ready && <div style={{ color:"#888",fontSize:"0.8rem" }}>Generating QR...</div>}
-          <div ref={canvasRef} style={{ display:ready?"block":"none" }} />
+          {!ready && <div style={{ color:"#888",fontSize:"0.8rem",padding:"60px 0" }}>Generating QR...</div>}
+          <div ref={canvasRef} style={{ display:ready?"block":"none",maxWidth:"100%" }} />
         </div>
-        <div style={{ fontSize:"0.65rem",color:"var(--sub)",textAlign:"center",marginBottom:14,wordBreak:"break-all",padding:"0 4px" }}>
-          🔗 {url.length > 52 ? url.slice(0,52)+"…" : url}
+        <div style={{ fontSize:"0.62rem",color:"var(--sub)",textAlign:"center",marginBottom:10,wordBreak:"break-all",padding:"0 4px" }}>
+          🔗 {url.length > 48 ? url.slice(0,48)+"…" : url}
         </div>
         <div style={{ display:"flex",gap:8 }}>
           <button onClick={handleCopy} style={{
             flex:1,background:copied?"#F0FFF4":"var(--bg)",border:"1px solid var(--border)",borderRadius:12,
-            padding:"11px",cursor:"pointer",fontFamily:"'Outfit',sans-serif",
-            fontWeight:700,fontSize:"0.8rem",color:copied?"#22C55E":"var(--txt)",transition:"all 0.2s"
+            padding:"10px 6px",cursor:"pointer",fontFamily:"'Outfit',sans-serif",
+            fontWeight:700,fontSize:"0.78rem",color:copied?"#22C55E":"var(--txt)",transition:"all 0.2s"
           }}>{copied?"✅ Copied!":"📋 Copy Link"}</button>
           <button onClick={handleDownload} style={{
             flex:1,background:"linear-gradient(135deg,#1A1A2E,#0F3460)",border:"none",borderRadius:12,
-            padding:"11px",cursor:"pointer",fontFamily:"'Outfit',sans-serif",
-            fontWeight:700,fontSize:"0.8rem",color:"#fff"
+            padding:"10px 6px",cursor:"pointer",fontFamily:"'Outfit',sans-serif",
+            fontWeight:700,fontSize:"0.78rem",color:"#fff"
           }}>⬇️ Save QR</button>
         </div>
       </div>
@@ -315,7 +323,6 @@ body{background:var(--bg);transition:background 0.3s;font-family:'Plus Jakarta S
 ::-webkit-scrollbar{display:none;}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
-@keyframes slideDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}
 @keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
 @keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -356,7 +363,7 @@ function Splash({ done }) {
           fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "2.8rem",
           letterSpacing: "-0.04em", background: "linear-gradient(135deg,#F97316,#FBBF24)",
           WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent"
-        }}>Shopmtaani</div>
+        }}>ShopmTaani</div>
         <div style={{ color: "rgba(255,255,255,0.45)", fontSize: "0.88rem", marginTop: 8 }}>
           🎓 Your Campus & Mtaa Marketplace
         </div>
@@ -405,71 +412,13 @@ function Toast({ msg, type }) {
   );
 }
 
-/* === BROWSER URL BAR PROMPT === */
-function URLBarPrompt() {
-  const [dismissed, setDismissed] = useState(false);
-  
-  useEffect(() => {
-    const isPWA = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-    const hasSeenURLPrompt = localStorage.getItem('urlBarPromptDismissed');
-    if (isPWA || hasSeenURLPrompt) {
-      setDismissed(true);
-    }
-  }, []);
-
-  if (dismissed) return null;
-
-  return (
-    <div style={{
-      position: "fixed",
-      top: 0,
-      left: 0,
-      right: 0,
-      background: "linear-gradient(90deg, #F97316, #FB923C)",
-      color: "#fff",
-      padding: "4px 16px",
-      fontSize: "0.75rem",
-      fontFamily: "'Outfit',sans-serif",
-      fontWeight: 600,
-      textAlign: "center",
-      zIndex: 10000,
-      boxShadow: "0 2px 8px rgba(249,115,22,0.3)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 8
-    }}>
-      <span>📱</span>
-      <span>Install Shopmtaani for the best experience!</span>
-      <button 
-        onClick={() => {
-          setDismissed(true);
-          localStorage.setItem('urlBarPromptDismissed', 'true');
-        }}
-        style={{
-          background: "rgba(255,255,255,0.2)",
-          border: "none",
-          color: "#fff",
-          borderRadius: "4px",
-          padding: "2px 8px",
-          fontSize: "0.7rem",
-          cursor: "pointer",
-          marginLeft: "8px"
-        }}
-      >
-        ✕
-      </button>
-    </div>
-  );
-}
-
 /* === INSTALL PROMPT === */
 function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
   const [isMobile, setIsMobile] = useState(false);
   
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 480 || window.innerHeight <= 768 || window.innerWidth <= 375);
+      setIsMobile(window.innerWidth <= 480 || window.innerHeight <= 768);
     };
     checkMobile();
     window.addEventListener('resize', checkMobile);
@@ -477,88 +426,117 @@ function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
   }, []);
 
   return (
-    <div style={{
-      position: "fixed", 
-      bottom: 84, 
-      left: "50%", 
-      transform: "translateX(-50%)", 
-      zIndex: 9999,
-      background: "linear-gradient(135deg, #1A1A2E, #0F3460)",
-      color: "#fff", 
-      borderRadius: 14, 
-      padding: "12px 16px",
-      display: "flex", 
-      alignItems: "center", 
-      gap: 12, 
-      fontFamily: "'Outfit',sans-serif",
-      fontWeight: 700, 
-      fontSize: "0.85rem", 
-      boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
-      whiteSpace: "nowrap", 
-      animation: "toastIn 0.28s ease both",
-      border: "1px solid rgba(249,115,22,0.4)",
-      maxWidth: isMobile ? "calc(100vw - 32px)" : "400px"
-    }}>
-      {/* Icon */}
-      <div style={{
-        fontSize: isMobile ? "1.4rem" : "1.6rem",
-        animation: "cartBump 0.6s ease",
-        flexShrink: 0
-      }}>🛒</div>
+    <>
+      {/* Backdrop */}
+      <div onClick={onDismiss} style={{
+        position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", 
+        zIndex: 9998
+      }} />
       
-      {/* Content */}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{
-          fontWeight: 800,
-          fontSize: isMobile ? "0.8rem" : "0.85rem",
-          marginBottom: 1,
-          lineHeight: 1.2
-        }}>
-          Install Shopmtaani
-        </div>
-        <div style={{
-          fontSize: isMobile ? "0.65rem" : "0.7rem",
-          color: "rgba(255,255,255,0.7)",
-          lineHeight: 1.2
-        }}>
-          {hasNativeInstall ? "Add to home screen" : "Learn how to install"}
-        </div>
-      </div>
-      
-      {/* Buttons */}
+      {/* Modal */}
       <div style={{
-        display: "flex",
-        gap: "6px",
-        flexShrink: 0
+        position: "fixed", 
+        top: "50%", 
+        left: "50%", 
+        transform: "translate(-50%, -50%)",
+        width: isMobile ? "calc(100% - 32px)" : "calc(100% - 40px)", 
+        maxWidth: isMobile ? "380px" : "400px",
+        maxHeight: "calc(100vh - 40px)",
+        overflowY: "auto",
+        zIndex: 9999,
+        borderRadius: isMobile ? "16px" : "20px",
+        animation: "installSlide 0.4s cubic-bezier(0.22,1,0.36,1) both"
       }}>
+      <div style={{
+        background: "#1A1A2E", 
+        borderRadius: isMobile ? "16px" : "20px", 
+        padding: isMobile ? "16px 18px" : "20px 22px",
+        boxShadow: "0 8px 32px rgba(0,0,0,0.4)", 
+        border: "2px solid rgba(249,115,22,0.4)",
+        position: "relative"
+      }}>
+        {/* Close button */}
         <button onClick={onDismiss} style={{
-          background: "rgba(255,255,255,0.15)",
+          position: "absolute", 
+          top: isMobile ? "8px" : "12px", 
+          right: isMobile ? "8px" : "12px", 
+          background: "none", 
           border: "none",
-          color: "rgba(255,255,255,0.8)",
-          borderRadius: "6px",
-          padding: "6px 10px",
+          color: "rgba(255,255,255,0.6)", 
+          fontSize: isMobile ? "1rem" : "1.2rem", 
           cursor: "pointer",
-          fontFamily: "'Outfit',sans-serif",
-          fontWeight: 700,
-          fontSize: isMobile ? "0.65rem" : "0.7rem",
-          transition: "background 0.2s"
-        }}>Later</button>
-        <button onClick={onInstall} style={{
-          background: hasNativeInstall ? "#F97316" : "#6366F1",
-          border: "none",
-          color: "#fff",
-          borderRadius: "6px",
-          padding: "6px 10px",
-          cursor: "pointer",
-          fontFamily: "'Outfit',sans-serif",
-          fontWeight: 800,
-          fontSize: isMobile ? "0.65rem" : "0.7rem",
-          transition: "transform 0.2s"
+          width: isMobile ? "24px" : "28px", 
+          height: isMobile ? "24px" : "28px", 
+          borderRadius: "50%", 
+          display: "flex", 
+          alignItems: "center", 
+          justifyContent: "center",
+          transition: "color 0.2s"
+        }}>✕</button>
+        
+        <div style={{ 
+          textAlign: "center", 
+          marginBottom: isMobile ? "12px" : "16px",
+          paddingRight: isMobile ? "20px" : "0" // Account for close button
         }}>
-          {hasNativeInstall ? "Install" : "Learn"}
-        </button>
+          <div style={{ 
+            fontSize: isMobile ? "2.5rem" : "3rem", 
+            marginBottom: isMobile ? "6px" : "8px", 
+            animation: "cartBump 0.6s ease" 
+          }}>🛒</div>
+          <div style={{ 
+            fontFamily: "'Outfit',sans-serif", 
+            fontWeight: 900, 
+            color: "#fff", 
+            fontSize: isMobile ? "1rem" : "1.1rem",
+            lineHeight: 1.2
+          }}>
+            Install ShopmTaani
+          </div>
+          <div style={{ 
+            fontSize: isMobile ? "0.75rem" : "0.8rem", 
+            color: "rgba(255,255,255,0.6)", 
+            marginTop: 4,
+            lineHeight: 1.3
+          }}>
+            {hasNativeInstall ? "Add to home screen for quick access" : "Add this app to your home screen"}
+          </div>
+        </div>
+        
+        <div style={{ display: "flex", gap: isMobile ? "8px" : "10px" }}>
+          <button onClick={onDismiss} style={{
+            flex: 1, 
+            background: "rgba(255,255,255,0.1)", 
+            border: "none", 
+            color: "rgba(255,255,255,0.8)",
+            borderRadius: isMobile ? "10px" : "12px", 
+            padding: isMobile ? "10px 12px" : "12px 16px", 
+            cursor: "pointer", 
+            fontFamily: "'Outfit',sans-serif", 
+            fontWeight: 700, 
+            fontSize: isMobile ? "0.8rem" : "0.85rem", 
+            transition: "background 0.2s"
+          }}>Later</button>
+          <button onClick={onInstall} style={{
+            flex: 1, 
+            background: hasNativeInstall ? "linear-gradient(135deg,#F97316,#FB923C)" : "linear-gradient(135deg,#6366F1,#8B5CF6)", 
+            border: "none", 
+            color: "#fff",
+            borderRadius: isMobile ? "10px" : "12px", 
+            padding: isMobile ? "10px 12px" : "12px 16px", 
+            cursor: "pointer", 
+            fontFamily: "'Outfit',sans-serif", 
+            fontWeight: 800, 
+            fontSize: isMobile ? "0.8rem" : "0.85rem", 
+            boxShadow: hasNativeInstall ? "0 4px 16px rgba(249,115,22,0.4)" : "0 4px 16px rgba(99,102,241,0.4)",
+            transition: "transform 0.2s"
+          }}>
+            {hasNativeInstall ? "Install Now" : "Learn How"}
+          </button>
+        </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -725,7 +703,7 @@ function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore }) {
           </div>
           <div style={{ display: "flex", gap: 10 }}>
             {item.seller_phone && (
-              <a href={`https://wa.me/254${item.seller_phone.replace(/^0/, "")}?text=Hi ${item.seller_name?.split(" ")[0]}! I saw your "${item.title}" on Shopmtaani for ${fmt(item.price)}. Still available? 😊`}
+              <a href={`https://wa.me/254${item.seller_phone.replace(/^0/, "")}?text=Hi ${item.seller_name?.split(" ")[0]}! I saw your "${item.title}" on ShopmTaani for ${fmt(item.price)}. Still available? 😊`}
                 target="_blank" rel="noopener noreferrer"
                 style={{
                   flex: 1, background: "#22C55E", color: "#fff", borderRadius: 14, padding: "14px",
@@ -830,7 +808,7 @@ function AuthSheet({ onClose, onAuth, toast }) {
         if (!f.name || !f.email || !f.pass) { setErr("Please fill all fields"); setLoading(false); return; }
         const user = await api.auth.register({ name: f.name, email: f.email, password: f.pass, phone: f.phone });
         onAuth(user);
-        toast(`Welcome to Shopmtaani, ${user.name.split(" ")[0]}! 🎉`, "success");
+        toast(`Welcome to ShopmTaani, ${user.name.split(" ")[0]}! 🎉`, "success");
       }
       onClose();
     } catch (e) { setErr(e.message); }
@@ -859,7 +837,7 @@ function AuthSheet({ onClose, onAuth, toast }) {
           <div style={{
             fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.25rem",
             background: "linear-gradient(135deg,#F97316,#FBBF24)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent"
-          }}>Shopmtaani</div>
+          }}>ShopmTaani</div>
           <div style={{ fontSize: "0.78rem", color: "var(--sub)", marginTop: 3 }}>KU's #1 Student Marketplace</div>
         </div>
         <div style={{ display: "flex", background: "var(--bg)", borderRadius: 12, padding: 3, marginBottom: 18 }}>
@@ -1225,7 +1203,7 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
   const handleShare = () => {
     const link = getShareableStoreLink(sellerId);
     if (navigator.share) {
-      navigator.share({ title: `${sellerName}'s Store on Shopmtaani`, url: link });
+      navigator.share({ title: `${sellerName}'s Store on ShopmTaani`, url: link });
     } else {
       navigator.clipboard.writeText(link).then(() => {
         setCopied(true);
@@ -1299,7 +1277,7 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
 }
 
 /* === MAIN APP === */
-export default function Shopmtaani() {
+export default function ShopmTaani() {
   const [splash, setSplash] = useState(true);
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1354,38 +1332,10 @@ export default function Shopmtaani() {
   }, [dark]);
 
   useEffect(() => {
-    const handler = e => { 
-      e.preventDefault(); 
-      setInstallPrompt(e); 
-      // Show install prompt after 3 seconds, but only once per session
-      // AND only if not already installed as PWA
-      setTimeout(() => {
-        const hasSeenPrompt = sessionStorage.getItem('installPromptShown');
-        const isPWA = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-        if (!hasSeenPrompt && !isPWA) {
-          setShowInstall(true);
-          sessionStorage.setItem('installPromptShown', 'true');
-        }
-      }, 3000);
-    };
+    const handler = e => { e.preventDefault(); setInstallPrompt(e); /* setShowInstall(true); */ };
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
-
-  // Fallback: Show manual install prompt for browsers that don't support PWA
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const hasSeenPrompt = sessionStorage.getItem('installPromptShown');
-      const hasSeenFallback = sessionStorage.getItem('installFallbackShown');
-      const isPWA = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-      if (!installPrompt && !hasSeenPrompt && !hasSeenFallback && !splash && !isPWA) {
-        setShowInstall(true);
-        sessionStorage.setItem('installFallbackShown', 'true');
-      }
-    }, 10000); // 10 seconds after page load
-
-    return () => clearTimeout(timer);
-  }, [installPrompt, splash]);
 
   useEffect(() => {
     const storeId = getStoreIdFromURL();
@@ -1396,7 +1346,7 @@ export default function Shopmtaani() {
     if (!installPrompt) {
       // Show manual install instructions
       const instructions = `
-📱 How to install Shopmtaani:
+📱 How to install ShopmTaani:
 
 Chrome/Android:
 1. Tap the 3 dots menu (⋮)
@@ -1417,7 +1367,7 @@ Edge/Firefox:
       installPrompt.prompt();
       const { outcome } = await installPrompt.userChoice;
       if (outcome === "accepted") {
-        showToast("Shopmtaani installed! 🎉", "success");
+        showToast("ShopmTaani installed! 🎉", "success");
         setShowInstall(false);
         setInstallPrompt(null);
       } else {
@@ -1483,7 +1433,7 @@ Edge/Firefox:
     if (!user) return;
     const link = getShareableStoreLink(user.id);
     if (navigator.share) {
-      navigator.share({ title: `${user.name}'s Store on Shopmtaani`, url: link });
+      navigator.share({ title: `${user.name}'s Store on ShopmTaani`, url: link });
     } else {
       navigator.clipboard.writeText(link).then(() => showToast("Store link copied! 🔗", "success"));
     }
@@ -1535,9 +1485,6 @@ Edge/Firefox:
       minHeight: "100vh", maxWidth: 480, margin: "0 auto", position: "relative", paddingBottom: 76
     }}>
       <style>{STYLES}</style>
-      
-      {/* URL Bar Install Prompt */}
-      <URLBarPrompt />
 
       {/* TOP BAR */}
       <div style={{ background: "#F97316", padding: "10px 14px 11px", position: "sticky", top: 0, zIndex: 200 }}>
@@ -1547,7 +1494,7 @@ Edge/Firefox:
             color: "#fff", letterSpacing: "-0.03em", display: "flex", alignItems: "center", gap: 8
           }}>
             <KKLogo size={32} showBadge={false} onClick={closeStore} />
-            <span style={{ fontSize: "1.1rem" }}>Shopmtaani</span>
+            <span style={{ fontSize: "1.1rem" }}>ShopmTaani</span>
             {!storePage && (
               <span style={{
                 background: "#EF4444", color: "#fff", fontSize: "0.58rem", fontWeight: 800,
@@ -1774,7 +1721,7 @@ Edge/Firefox:
                 <div style={{ flex: 1 }}>
                   <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#fff", fontSize: "1.05rem" }}>{user.name}</div>
                   <div style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.8rem" }}>{user.email}</div>
-                  <div style={{ marginTop: 6, background: "rgba(255,255,255,0.2)", display: "inline-block", borderRadius: 99, padding: "2px 10px", fontSize: "0.7rem", color: "#fff", fontWeight: 700 }}>🏪 Shopmtaani Seller</div>
+                  <div style={{ marginTop: 6, background: "rgba(255,255,255,0.2)", display: "inline-block", borderRadius: 99, padding: "2px 10px", fontSize: "0.7rem", color: "#fff", fontWeight: 700 }}>🏪 ShopmTaani Seller</div>
                 </div>
                 <button onClick={handleShareMyStore} style={{
                   background: "rgba(255,255,255,0.2)", border: "none", borderRadius: 12,
@@ -1842,7 +1789,7 @@ Edge/Firefox:
           ) : (
             <div style={{ textAlign: "center", padding: "60px 20px" }}>
               <div style={{ fontSize: "4rem", marginBottom: 12 }}>👤</div>
-              <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.2rem", color: "var(--txt)", marginBottom: 6 }}>Join Shopmtaani</div>
+              <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.2rem", color: "var(--txt)", marginBottom: 6 }}>Join ShopmTaani</div>
               <div style={{ fontSize: "0.83rem", color: "var(--sub)", marginBottom: 24, lineHeight: 1.6 }}>
                 Post listings, save favourites and connect with students & local sellers.
               </div>
