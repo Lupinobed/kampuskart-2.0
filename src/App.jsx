@@ -332,6 +332,7 @@ html,body{width:100%;max-width:100vw;overflow-x:hidden;background:var(--bg);tran
 @keyframes cartBump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 @keyframes gradShift{0%,100%{background-position:0%}50%{background-position:100%}}
 @keyframes installSlide{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeDown{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
 .fu{animation:fadeUp 0.36s cubic-bezier(0.22,1,0.36,1) both;}
 .shimmer{background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:400px 100%;animation:shimmer 1.4s infinite;}
 [data-dark="true"] .shimmer{background:linear-gradient(90deg,#2c2c2e 25%,#3a3a3c 50%,#2c2c2e 75%);background-size:400px 100%;}
@@ -414,6 +415,39 @@ function Toast({ msg, type }) {
 }
 
 /* === INSTALL PROMPT === */
+/* === INSTALL BANNER (top bar style like Chrome) === */
+function InstallBanner({ onInstall, onDismiss }) {
+  return (
+    <div style={{
+      position: "sticky", top: 0, zIndex: 300, width: "100%",
+      background: "#1A1A2E", borderBottom: "1px solid rgba(249,115,22,0.4)",
+      padding: "10px 14px", display: "flex", alignItems: "center", gap: 10,
+      animation: "fadeDown 0.35s cubic-bezier(0.22,1,0.36,1) both"
+    }}>
+      <div style={{
+        width: 38, height: 38, borderRadius: 10, flexShrink: 0, overflow: "hidden",
+        background: "#F97316", display: "flex", alignItems: "center", justifyContent: "center"
+      }}>
+        <KKLogo size={28} showBadge={false} />
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "#fff", fontSize: "0.82rem" }}>Install ShopmTaani</div>
+        <div style={{ fontSize: "0.68rem", color: "rgba(255,255,255,0.5)", marginTop: 1 }}>Add to home screen for the best experience</div>
+      </div>
+      <button onClick={onInstall} style={{
+        background: "#F97316", border: "none", borderRadius: 20, padding: "7px 14px",
+        color: "#fff", fontFamily: "'Outfit',sans-serif", fontWeight: 800,
+        fontSize: "0.75rem", cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap"
+      }}>Install</button>
+      <button onClick={onDismiss} style={{
+        background: "rgba(255,255,255,0.1)", border: "none", borderRadius: "50%",
+        width: 28, height: 28, color: "rgba(255,255,255,0.6)", cursor: "pointer",
+        display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.8rem", flexShrink: 0
+      }}>✕</button>
+    </div>
+  );
+}
+
 function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
   const [isMobile, setIsMobile] = useState(false);
   
@@ -422,30 +456,21 @@ function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
       setIsMobile(window.innerWidth <= 480 || window.innerHeight <= 768);
     };
     checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   return (
     <>
-      {/* Backdrop */}
       <div onClick={onDismiss} style={{
-        position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", 
-        zIndex: 9998
+        position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 9998
       }} />
-      
-      {/* Modal */}
       <div style={{
-        position: "fixed", 
-        top: "50%", 
-        left: "50%", 
-        transform: "translate(-50%, -50%)",
-        width: isMobile ? "calc(100% - 32px)" : "calc(100% - 40px)", 
+        position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
+        width: isMobile ? "calc(100% - 32px)" : "calc(100% - 40px)",
         maxWidth: isMobile ? "380px" : "400px",
-        maxHeight: "calc(100vh - 40px)",
-        overflowY: "auto",
-        zIndex: 9999,
-        borderRadius: isMobile ? "16px" : "20px",
+        maxHeight: "calc(100vh - 40px)", overflowY: "auto",
+        zIndex: 9999, borderRadius: isMobile ? "16px" : "20px",
         animation: "installSlide 0.4s cubic-bezier(0.22,1,0.36,1) both"
       }}>
       <div style={{
@@ -576,18 +601,31 @@ function BannerCarousel() {
 function ProductCard({ item, onClick, onWish, wished, delay = 0, onViewStore }) {
   const emoji = getEmoji(item);
   const color = CC[item.category] || "#F97316";
+
+  const handleClick = () => {
+    // Track view count per listing
+    try {
+      const key = `sm_views_${item.seller_id}`;
+      const views = JSON.parse(localStorage.getItem(key) || "{}");
+      views[item.id] = (views[item.id] || 0) + 1;
+      localStorage.setItem(key, JSON.stringify(views));
+    } catch {}
+    onClick(item);
+  };
+
   return (
-    <div className="card" onClick={() => onClick(item)} style={{
+    <div className="card" onClick={handleClick} style={{
       background: "var(--card)", borderRadius: 14, overflow: "hidden", cursor: "pointer",
       border: "1px solid var(--border)", boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
       animation: `fadeUp 0.38s cubic-bezier(0.22,1,0.36,1) ${delay}s both`
     }}>
       <div style={{
-        height: 132, background: `linear-gradient(135deg,${color}20,${color}06)`,
-        display: "flex", alignItems: "center", justifyContent: "center", position: "relative"
+        aspectRatio: "4/3", background: `linear-gradient(135deg,${color}20,${color}06)`,
+        display: "flex", alignItems: "center", justifyContent: "center", position: "relative",
+        overflow: "hidden", width: "100%"
       }}>
         {item.image_url
-          ? <img src={item.image_url} alt={item.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          ? <img src={item.image_url} alt={item.title} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
           : <span style={{ fontSize: "3rem" }}>{emoji}</span>
         }
         <button onClick={e => { e.stopPropagation(); onWish(item); }}
@@ -606,7 +644,7 @@ function ProductCard({ item, onClick, onWish, wished, delay = 0, onViewStore }) 
         <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, fontSize: "0.95rem", color: "#F97316" }}>
           {fmt(item.price)}
         </div>
-        <div style={{ marginTop: 4, fontSize: "0.68rem", color: "var(--sub)" }}>📍 {item.location || "KU Campus"}</div>
+        <div style={{ marginTop: 4, fontSize: "0.68rem", color: "var(--sub)" }}>📍 {item.location || "Campus"}</div>
         {onViewStore && item.seller_id && (
           <button onClick={e => { e.stopPropagation(); onViewStore(item.seller_id, item.seller_name); }}
             style={{
@@ -639,12 +677,12 @@ function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore }) {
       }}>
         <div style={{ width: 40, height: 4, background: "var(--border)", borderRadius: 99, margin: "14px auto 0" }} />
         <div style={{
-          height: 190, margin: "14px 14px 0", borderRadius: 16, overflow: "hidden",
+          aspectRatio: "4/3", margin: "14px 14px 0", borderRadius: 16, overflow: "hidden", width: "calc(100% - 28px)",
           background: `linear-gradient(135deg,${color}22,${color}06)`,
           display: "flex", alignItems: "center", justifyContent: "center", position: "relative"
         }}>
           {item.image_url
-            ? <img src={item.image_url} alt={item.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            ? <img src={item.image_url} alt={item.title} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
             : <span style={{ fontSize: "5.5rem" }}>{emoji}</span>
           }
           <button onClick={e => { e.stopPropagation(); onWish(item); }}
@@ -672,7 +710,7 @@ function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore }) {
             </div>
             <div style={{ flex: 1, background: "#F0FFF4", borderRadius: 12, padding: "12px 14px" }}>
               <div style={{ fontSize: "0.68rem", fontWeight: 700, color: "#22C55E", marginBottom: 2 }}>LOCATION</div>
-              <div style={{ fontWeight: 700, fontSize: "0.87rem", color: "var(--txt)" }}>📍 {item.location || "KU Campus"}</div>
+              <div style={{ fontWeight: 700, fontSize: "0.87rem", color: "var(--txt)" }}>📍 {item.location || "Campus"}</div>
             </div>
           </div>
           <div style={{
@@ -761,7 +799,7 @@ function CartSheet({ items, onClose, onRemove }) {
                   background: `${CC[item.category] || "#F97316"}15`,
                   display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem"
                 }}>
-                  {item.image_url ? <img src={item.image_url} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: 10 }} alt="" /> : getEmoji(item)}
+                  {item.image_url ? <img src={item.image_url} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", borderRadius: 10 }} alt="" /> : getEmoji(item)}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 700, fontSize: "0.83rem", color: "var(--txt)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.title}</div>
@@ -1050,10 +1088,26 @@ function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
   const activeCount = listings.filter(l => !outOfStock[l.id]).length;
   const oosCount = listings.filter(l => outOfStock[l.id]).length;
 
+  // Get total views from localStorage
+  const totalViews = (() => {
+    try {
+      const views = JSON.parse(localStorage.getItem(`sm_views_${user?.id}`) || "{}");
+      return Object.values(views).reduce((a, b) => a + b, 0);
+    } catch { return 0; }
+  })();
+
+  // Get unique customer count (visited stores)
+  const myShopsCount = (() => {
+    try {
+      const all = JSON.parse(localStorage.getItem("sm_visited_stores") || "[]");
+      return all.filter(s => s.id === user?.id).length;
+    } catch { return 0; }
+  })();
+
   const stats = [
     { icon: "🛍️", label: "Total Listings", value: listings.length, color: "#6366F1", bg: "#EEF2FF" },
     { icon: "✅", label: "Active", value: activeCount, color: "#22C55E", bg: "#F0FFF4" },
-    { icon: "📦", label: "Out of Stock", value: oosCount, color: "#F97316", bg: "#FFF7ED" },
+    { icon: "👁️", label: "Total Views", value: totalViews, color: "#8B5CF6", bg: "#F5F3FF" },
     { icon: "💰", label: "Total Value", value: `KSh ${Number(totalValue).toLocaleString()}`, color: "#0EA5E9", bg: "#F0F9FF", small: true },
   ];
 
@@ -1138,7 +1192,10 @@ function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 700, fontSize: "0.85rem", color: "var(--txt)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.title}</div>
                       <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "#F97316", fontSize: "0.82rem", marginTop: 2 }}>{fmt(item.price)}</div>
-                      <div style={{ fontSize: "0.68rem", color: "var(--sub)", marginTop: 2 }}>📍 {item.location || "Campus"}</div>
+                      <div style={{ fontSize: "0.68rem", color: "var(--sub)", marginTop: 2, display: "flex", gap: 8 }}>
+                        <span>📍 {item.location || "Campus"}</span>
+                        <span>👁️ {(() => { try { const v = JSON.parse(localStorage.getItem(`sm_views_${user?.id}`) || "{}"); return v[item.id] || 0; } catch { return 0; } })()} views</span>
+                      </div>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 5, flexShrink: 0 }}>
                       <div style={{ display: "flex", gap: 5 }}>
@@ -1169,10 +1226,25 @@ function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
 }
 
 /* === STORE PAGE === */
-function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist, toast }) {
+function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist, toast, user, isLocked }) {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [showQR, setShowQR] = useState(false);
+
+  // Save to visited stores on mount
+  useEffect(() => {
+    if (!sellerId || !sellerName) return;
+    try {
+      const key = "sm_visited_stores";
+      const saved = JSON.parse(localStorage.getItem(key) || "[]");
+      const exists = saved.find(s => s.id === sellerId);
+      if (!exists) {
+        const updated = [{ id: sellerId, name: sellerName, visitedAt: Date.now() }, ...saved].slice(0, 20);
+        localStorage.setItem(key, JSON.stringify(updated));
+      }
+    } catch {}
+  }, [sellerId, sellerName]);
 
   useEffect(() => {
     setLoading(true);
@@ -1186,7 +1258,7 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
     if (navigator.share) {
       navigator.share({ title: `${sellerName}'s Store on ShopmTaani`, url: link });
     } else {
-      navigator.clipboard.writeText(link).then(() => {
+      navigator.clipboard?.writeText(link).then(() => {
         setCopied(true);
         toast("Store link copied! 🔗", "success");
         setTimeout(() => setCopied(false), 2000);
@@ -1195,40 +1267,63 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
   };
 
   return (
-    <div className="fu" style={{ paddingBottom: 80 }}>
+    <div className="fu" style={{ paddingBottom: 80, minHeight: "100vh", background: "var(--bg)" }}>
+      {showQR && <QRModal url={getShareableStoreLink(sellerId)} title={sellerName} onClose={() => setShowQR(false)} />}
       <div style={{ background: "linear-gradient(135deg,#1A1A2E,#0F3460)", padding: "20px 16px 24px" }}>
+        {/* Back button — shows My Shops label if locked */}
         <button onClick={onBack} style={{
           background: "rgba(255,255,255,0.12)", border: "none", borderRadius: 10,
           padding: "7px 13px", color: "#fff", cursor: "pointer", fontSize: "0.82rem",
-          fontFamily: "'Outfit',sans-serif", fontWeight: 700, marginBottom: 16
-        }}>← Back</button>
+          fontFamily: "'Outfit',sans-serif", fontWeight: 700, marginBottom: 16,
+          display: "flex", alignItems: "center", gap: 6
+        }}>{isLocked ? "🏪 ← My Shops" : "← Back"}</button>
+
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{
             width: 62, height: 62, borderRadius: "50%",
             background: "linear-gradient(135deg,#F97316,#FBBF24)",
             display: "flex", alignItems: "center", justifyContent: "center",
             color: "#fff", fontWeight: 900, fontFamily: "'Outfit',sans-serif", fontSize: "1.6rem",
-            border: "3px solid rgba(255,255,255,0.25)"
+            border: "3px solid rgba(255,255,255,0.25)", flexShrink: 0
           }}>{(sellerName || "S")[0].toUpperCase()}</div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#fff", fontSize: "1.1rem" }}>{sellerName}</div>
-            <div style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.75rem", marginTop: 3 }}>
-              🏪 {loading ? "..." : listings.length} item{listings.length !== 1 ? "s" : ""} listed
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#fff", fontSize: "1.05rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sellerName}</div>
+            <div style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.72rem", marginTop: 3 }}>
+              🏪 {loading ? "..." : listings.length} item{listings.length !== 1 ? "s" : ""} · ShopmTaani Seller
             </div>
           </div>
-          <div style={{ display:"flex", gap:6 }}>
+          <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+            <button onClick={() => setShowQR(true)} style={{
+              background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 12,
+              padding: "8px 10px", color: "#fff", cursor: "pointer",
+              fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.75rem"
+            }}>📲 QR</button>
             <button onClick={handleShare} style={{
-              background:"rgba(255,255,255,0.15)", border:"none", borderRadius:12,
-              padding:"9px 11px", color:"#fff", cursor:"pointer",
-              fontFamily:"'Outfit',sans-serif", fontWeight:700, fontSize:"0.78rem"
-            }}>
-              {copied ? "✓ Copied" : "📤 Share"}
-            </button>
+              background: copied ? "#22C55E" : "rgba(255,255,255,0.15)", border: "none", borderRadius: 12,
+              padding: "8px 10px", color: "#fff", cursor: "pointer",
+              fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.75rem", transition: "background 0.2s"
+            }}>{copied ? "✓" : "🔗"}</button>
           </div>
         </div>
+
+        {/* Powered by ShopmTaani - shown when store is accessed via QR/link */}
+        {isLocked && (
+          <div style={{
+            marginTop: 14, background: "rgba(249,115,22,0.15)", borderRadius: 10,
+            padding: "7px 12px", display: "flex", alignItems: "center", gap: 8,
+            border: "1px solid rgba(249,115,22,0.3)"
+          }}>
+            <span style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.6)" }}>🛒 Powered by</span>
+            <span style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#F97316", fontSize: "0.78rem" }}>ShopmTaani</span>
+            <span style={{ fontSize: "0.65rem", color: "rgba(255,255,255,0.4)", marginLeft: "auto" }}>Campus & Mtaa Marketplace</span>
+          </div>
+        )}
       </div>
+
       <div style={{ padding: "14px 10px" }}>
-        <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, fontSize: "0.9rem", color: "var(--txt)", marginBottom: 12 }}>🛍️ All Items</div>
+        <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, fontSize: "0.9rem", color: "var(--txt)", marginBottom: 12 }}>
+          🛍️ All Items
+        </div>
         {loading ? (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             {[1, 2, 3, 4].map(i => <SkeletonCard key={i} />)}
@@ -1248,6 +1343,68 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/* === MY SHOPS (Buyer's visited stores) === */
+function MyShops({ onVisitStore }) {
+  const [stores, setStores] = useState([]);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("sm_visited_stores") || "[]");
+      setStores(saved);
+    } catch {}
+  }, []);
+
+  const removeStore = (id) => {
+    const updated = stores.filter(s => s.id !== id);
+    setStores(updated);
+    localStorage.setItem("sm_visited_stores", JSON.stringify(updated));
+  };
+
+  if (stores.length === 0) return (
+    <div style={{ textAlign: "center", padding: "48px 20px", color: "var(--sub)" }}>
+      <div style={{ fontSize: "3rem", marginBottom: 10 }}>🏪</div>
+      <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "var(--txt)", marginBottom: 6 }}>No shops yet</div>
+      <div style={{ fontSize: "0.8rem" }}>Stores you visit will appear here for easy access</div>
+    </div>
+  );
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {stores.map((store, i) => (
+        <div key={store.id} style={{
+          background: "var(--card)", borderRadius: 14, border: "1px solid var(--border)",
+          padding: "13px 14px", display: "flex", alignItems: "center", gap: 12,
+          animation: `fadeUp 0.3s ${i * 0.05}s both`
+        }}>
+          <div style={{
+            width: 46, height: 46, borderRadius: "50%", flexShrink: 0,
+            background: "linear-gradient(135deg,#F97316,#FBBF24)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            color: "#fff", fontWeight: 900, fontFamily: "'Outfit',sans-serif", fontSize: "1.2rem"
+          }}>{(store.name || "S")[0].toUpperCase()}</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--txt)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{store.name}</div>
+            <div style={{ fontSize: "0.68rem", color: "var(--sub)", marginTop: 2 }}>
+              🕐 Visited {new Date(store.visitedAt).toLocaleDateString("en-KE", { month: "short", day: "numeric" })}
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+            <button onClick={() => onVisitStore(store.id, store.name)} style={{
+              background: "linear-gradient(135deg,#1A1A2E,#0F3460)", border: "none", borderRadius: 10,
+              padding: "7px 12px", color: "#fff", cursor: "pointer",
+              fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.75rem"
+            }}>Visit 🏪</button>
+            <button onClick={() => removeStore(store.id)} style={{
+              background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 10,
+              padding: "7px 9px", color: "var(--sub)", cursor: "pointer", fontSize: "0.75rem"
+            }}>✕</button>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -1273,6 +1430,7 @@ export default function ShopmTaani() {
   const [dark, setDark] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showInstall, setShowInstall] = useState(false);
+  const [showBanner, setShowBanner] = useState(false);
   const [accountTab, setAccountTab] = useState("overview");
   const [storePage, setStorePage] = useState(null);
   const [nearMe, setNearMe] = useState(false);
@@ -1308,7 +1466,7 @@ export default function ShopmTaani() {
   }, [dark]);
 
   useEffect(() => {
-    const handler = e => { e.preventDefault(); setInstallPrompt(e); /* setShowInstall(true); */ };
+    const handler = e => { e.preventDefault(); setInstallPrompt(e); setShowBanner(true); };
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
@@ -1317,6 +1475,15 @@ export default function ShopmTaani() {
     const storeId = getStoreIdFromURL();
     if (storeId && !splash) setStorePage({ id: storeId, name: "Seller" });
   }, [splash]);
+
+  const handleBannerInstall = async () => {
+    setShowBanner(false);
+    if (installPrompt) {
+      installPrompt.prompt();
+      const { outcome } = await installPrompt.userChoice;
+      if (outcome === "accepted") setInstallPrompt(null);
+    }
+  };
 
   const handleInstall = async () => {
     if (!installPrompt) {
@@ -1462,6 +1629,14 @@ Edge/Firefox:
     }}>
       <style>{STYLES}</style>
 
+      {/* INSTALL BANNER */}
+      {showBanner && !showInstall && (
+        <InstallBanner
+          onInstall={handleBannerInstall}
+          onDismiss={() => setShowBanner(false)}
+        />
+      )}
+
       {/* TOP BAR */}
       <div style={{ background: "#F97316", padding: "10px 14px 11px", position: "sticky", top: 0, zIndex: 200 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
@@ -1527,7 +1702,8 @@ Edge/Firefox:
       {storePage && (
         <StorePage sellerId={storePage.id} sellerName={storePage.name}
           onBack={closeStore} onViewItem={setSelected}
-          onWish={toggleWish} wishlist={wishlist} toast={showToast} />
+          onWish={toggleWish} wishlist={wishlist} toast={showToast}
+          user={user} isLocked={!!storePage.locked} />
       )}
 
       {/* HOME */}
@@ -1561,6 +1737,37 @@ Edge/Firefox:
             </div>
           </div>
           <div style={{ padding: "14px 10px 4px" }}>
+            {/* My Shops quick access */}
+            {(() => {
+              try {
+                const saved = JSON.parse(localStorage.getItem("sm_visited_stores") || "[]");
+                if (saved.length === 0) return null;
+                return (
+                  <div style={{ marginBottom: 16 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, padding: "0 2px" }}>
+                      <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "0.9rem", color: "var(--txt)" }}>🏪 My Shops</div>
+                      <button onClick={() => setNavTab("myshops")} style={{ background: "none", border: "none", color: "#F97316", fontSize: "0.72rem", fontWeight: 700, cursor: "pointer" }}>See all →</button>
+                    </div>
+                    <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 4 }}>
+                      {saved.slice(0, 6).map(store => (
+                        <div key={store.id} onClick={() => viewStore(store.id, store.name)} style={{
+                          flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 5, cursor: "pointer"
+                        }}>
+                          <div style={{
+                            width: 52, height: 52, borderRadius: "50%",
+                            background: "linear-gradient(135deg,#F97316,#FBBF24)",
+                            display: "flex", alignItems: "center", justifyContent: "center",
+                            color: "#fff", fontWeight: 900, fontFamily: "'Outfit',sans-serif", fontSize: "1.3rem",
+                            border: "2.5px solid var(--border)"
+                          }}>{(store.name || "S")[0].toUpperCase()}</div>
+                          <div style={{ fontSize: "0.62rem", color: "var(--sub)", maxWidth: 54, textAlign: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{store.name?.split(" ")[0]}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              } catch { return null; }
+            })()}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, padding: "0 2px" }}>
               <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "0.98rem", color: "var(--txt)" }}>
                 {nearMe ? "📍 Near You" : cat === "all" ? "🛒 All Listings" : `${CATS.find(c => c.id === cat)?.emoji} ${CATS.find(c => c.id === cat)?.label}`}
@@ -1609,11 +1816,12 @@ Edge/Firefox:
                       animation: "fadeUp 0.38s cubic-bezier(0.22,1,0.36,1) both"
                     }}>
                       <div style={{
-                        height: 180, background: `linear-gradient(135deg,${color}25,${color}08)`,
-                        display: "flex", alignItems: "center", justifyContent: "center", position: "relative"
+                        aspectRatio: "16/7", background: `linear-gradient(135deg,${color}25,${color}08)`,
+                        display: "flex", alignItems: "center", justifyContent: "center", position: "relative",
+                        overflow: "hidden", width: "100%"
                       }}>
                         {item.image_url
-                          ? <img src={item.image_url} alt={item.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                          ? <img src={item.image_url} alt={item.title} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
                           : <span style={{ fontSize: "5rem" }}>{emoji}</span>
                         }
                         <div style={{
@@ -1660,6 +1868,13 @@ Edge/Firefox:
       )}
 
       {/* WISHLIST */}
+      {!storePage && navTab === "myshops" && (
+        <div style={{ padding: "16px 12px", paddingBottom: 80 }}>
+          <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.1rem", color: "var(--txt)", marginBottom: 16 }}>🏪 My Shops</div>
+          <MyShops onVisitStore={viewStore} />
+        </div>
+      )}
+
       {!storePage && navTab === "wishlist" && (
         <div style={{ padding: 14 }} className="fu">
           <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1rem", color: "var(--txt)", marginBottom: 14 }}>❤️ Wishlist ({wishlist.length})</div>
@@ -1810,7 +2025,7 @@ Edge/Firefox:
             { id: "account", emoji: "👤", label: "Account" },
           ].map(t => (
             <button key={t.id}
-              onClick={() => t.id === "sell" ? setShowPost(true) : t.id === "search" ? setNavTab("home") : setNavTab(t.id)}
+              onClick={() => t.id === "sell" ? setShowPost(true) : t.id === "search" ? setNavTab("home") : setNavTab(t.id === "wishlist" && user ? "myshops" : t.id)}
               style={{
                 flex: 1, background: "none", border: "none",
                 padding: t.special ? "0" : "8px 0 10px",
