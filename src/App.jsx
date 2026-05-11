@@ -625,7 +625,7 @@ function ProductCard({ item, onClick, onWish, wished, delay = 0, onViewStore }) 
         overflow: "hidden", width: "100%"
       }}>
         {item.image_url
-          ? <img src={item.image_url} alt={item.title} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+          ? <img src={item.image_url} alt={item.title} loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
           : <span style={{ fontSize: "3rem" }}>{emoji}</span>
         }
         <button onClick={e => { e.stopPropagation(); onWish(item); }}
@@ -660,11 +660,38 @@ function ProductCard({ item, onClick, onWish, wished, delay = 0, onViewStore }) 
 }
 
 /* === LISTING DETAIL === */
-function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore }) {
+function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore, onReport }) {
   const emoji = getEmoji(item);
   const color = CC[item.category] || "#F97316";
   const [added, setAdded] = useState(false);
+  const [shared, setShared] = useState(false);
+  const [reported, setReported] = useState(false);
+
   const handleCart = () => { onCart(item); setAdded(true); setTimeout(() => setAdded(false), 1500); };
+
+  const handleShareItem = () => {
+    const text = "Check out " + item.title + " for " + fmt(item.price) + " on ShopmTaani!";
+    const url = window.location.origin + "?store=" + item.seller_id;
+    if (navigator.share) {
+      navigator.share({ title: item.title, text, url });
+    } else {
+      navigator.clipboard && navigator.clipboard.writeText(text + " " + url).then(() => {
+        setShared(true); setTimeout(() => setShared(false), 2000);
+      });
+    }
+  };
+
+  const handleReport = () => {
+    if (reported) return;
+    try {
+      const reports = JSON.parse(localStorage.getItem("sm_reports") || "[]");
+      reports.push({ listingId: item.id, title: item.title, sellerId: item.seller_id, reportedAt: Date.now() });
+      localStorage.setItem("sm_reports", JSON.stringify(reports));
+    } catch {}
+    setReported(true);
+    onReport && onReport(item);
+  };
+
   return (
     <div style={{
       position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 500,
@@ -682,16 +709,25 @@ function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore }) {
           display: "flex", alignItems: "center", justifyContent: "center", position: "relative"
         }}>
           {item.image_url
-            ? <img src={item.image_url} alt={item.title} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+            ? <img src={item.image_url} alt={item.title} loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
             : <span style={{ fontSize: "5.5rem" }}>{emoji}</span>
           }
           <button onClick={e => { e.stopPropagation(); onWish(item); }}
             style={{
               position: "absolute", top: 12, right: 12, width: 36, height: 36, borderRadius: "50%",
-              background: "rgba(0,0,0,0.1)", border: "none", fontSize: "1.1rem", cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center"
+              background: "rgba(0,0,0,0.25)", border: "none", fontSize: "1.1rem", cursor: "pointer",
+              display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)"
             }}>
             {wished ? "❤️" : "🤍"}
+          </button>
+          <button onClick={e => { e.stopPropagation(); handleShareItem(); }}
+            style={{
+              position: "absolute", top: 12, left: 12, width: 36, height: 36, borderRadius: "50%",
+              background: shared ? "rgba(34,197,94,0.85)" : "rgba(0,0,0,0.25)", border: "none",
+              fontSize: "1rem", cursor: "pointer", display: "flex", alignItems: "center",
+              justifyContent: "center", backdropFilter: "blur(4px)", transition: "background 0.2s"
+            }}>
+            {shared ? "✅" : "📤"}
           </button>
         </div>
         <div style={{ padding: "16px 18px 28px" }}>
@@ -761,6 +797,20 @@ function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore }) {
             }}>
               {added ? "✓ Added!" : "🛍️ Add to Cart"}
             </button>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+            <button onClick={handleShareItem} style={{
+              flex: 1, background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 12,
+              padding: "11px", cursor: "pointer", fontFamily: "'Outfit',sans-serif",
+              fontWeight: 700, fontSize: "0.78rem", color: shared ? "#22C55E" : "var(--txt)", transition: "all 0.2s"
+            }}>{shared ? "✅ Link Copied!" : "📤 Share Item"}</button>
+            <button onClick={handleReport} disabled={reported} style={{
+              flex: 1, background: reported ? "#FFF0F0" : "var(--bg)",
+              border: "1px solid " + (reported ? "#EF444444" : "var(--border)"), borderRadius: 12,
+              padding: "11px", cursor: reported ? "default" : "pointer",
+              fontFamily: "'Outfit',sans-serif", fontWeight: 700,
+              fontSize: "0.78rem", color: reported ? "#EF4444" : "var(--sub)", transition: "all 0.2s"
+            }}>{reported ? "⚠️ Reported" : "🚩 Report"}</button>
           </div>
         </div>
       </div>
@@ -968,6 +1018,12 @@ function PostSheet({ onClose, onPost, user, toast, editItem = null }) {
 
   const go = async () => {
     if (!f.title || !f.price) { setErr("Title and price are required"); return; }
+    const priceNum = parseFloat(f.price);
+    if (isNaN(priceNum) || priceNum < 1) { setErr("Price must be at least KSh 1"); return; }
+    if (priceNum > 10000000) { setErr("Price cannot exceed KSh 10,000,000"); return; }
+    const sanitize = s => (s || "").replace(/<[^>]*>/g, "").replace(/[<>]/g, "").trim();
+    f.title = sanitize(f.title);
+    f.description = sanitize(f.description);
     if (!f.image_url) { setErr("Please add a photo of your item"); return; }
     setLoading(true); setErr("");
     try {
@@ -1821,7 +1877,7 @@ Edge/Firefox:
                         overflow: "hidden", width: "100%"
                       }}>
                         {item.image_url
-                          ? <img src={item.image_url} alt={item.title} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+                          ? <img src={item.image_url} alt={item.title} loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
                           : <span style={{ fontSize: "5rem" }}>{emoji}</span>
                         }
                         <div style={{
