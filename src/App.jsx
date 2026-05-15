@@ -1824,14 +1824,8 @@ Edge/Firefox:
                 );
               } catch { return null; }
             })()}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, padding: "0 2px" }}>
-              <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "0.98rem", color: "var(--txt)" }}>
-                {nearMe ? "📍 Near You" : cat === "all" ? "🛒 All Listings" : `${CATS.find(c => c.id === cat)?.emoji} ${CATS.find(c => c.id === cat)?.label}`}
-              </div>
-              <div style={{ fontSize: "0.75rem", color: "var(--sub)", fontWeight: 600 }}>
-                {loading ? "loading..." : error ? "error" : `${displayListings.length} items${nearMe ? " · 📍 Near you" : ""}`}
-              </div>
-            </div>
+
+            {/* ERROR */}
             {error && !loading && (
               <div style={{ textAlign: "center", padding: "40px 20px", color: "var(--sub)" }}>
                 <div style={{ fontSize: "3rem", marginBottom: 10 }}>⚠️</div>
@@ -1842,11 +1836,22 @@ Edge/Firefox:
                 }}>Try Again</button>
               </div>
             )}
+
+            {/* LOADING SKELETONS */}
             {loading && (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
+              <div>
+                {[1,2,3].map(s => (
+                  <div key={s} style={{ marginBottom: 24 }}>
+                    <div style={{ height: 20, width: 120, background: "var(--border)", borderRadius: 8, marginBottom: 12 }} />
+                    <div style={{ display: "flex", gap: 10, overflowX: "hidden" }}>
+                      {[1,2,3].map(i => <div key={i} style={{ flexShrink: 0, width: 140 }}><SkeletonCard /></div>)}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
+
+            {/* EMPTY */}
             {!loading && !error && displayListings.length === 0 && (
               <div style={{ textAlign: "center", padding: "60px 20px", color: "var(--sub)" }}>
                 <div style={{ fontSize: "3.5rem", marginBottom: 10 }}>📭</div>
@@ -1859,66 +1864,185 @@ Edge/Firefox:
                 }}>Post First Listing 🚀</button>
               </div>
             )}
-            {!loading && !error && displayListings.length > 0 && (
-              <div>
-                {displayListings.slice(0, 1).map((item) => {
-                  const color = CC[item.category] || "#F97316";
-                  const emoji = getEmoji(item);
-                  return (
-                    <div key={item.id} className="card" onClick={() => setSelected(item)} style={{
-                      background: "var(--card)", borderRadius: 16, overflow: "hidden", cursor: "pointer",
-                      border: "1px solid var(--border)", marginBottom: 10,
-                      boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
-                      animation: "fadeUp 0.38s cubic-bezier(0.22,1,0.36,1) both"
-                    }}>
+
+            {/* CATEGORISED FEED */}
+            {!loading && !error && displayListings.length > 0 && (() => {
+              // If filtering by category or near me — show grid view
+              if (cat !== "all" || nearMe) {
+                return (
+                  <div>
+                    <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "0.95rem", color: "var(--txt)", marginBottom: 12 }}>
+                      {nearMe ? "📍 Near You" : `${CATS.find(c=>c.id===cat)?.emoji} ${CATS.find(c=>c.id===cat)?.label}`}
+                      <span style={{ fontWeight: 600, fontSize: "0.75rem", color: "var(--sub)", marginLeft: 8 }}>{displayListings.length} items</span>
+                    </div>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                      {displayListings.map((item, i) => (
+                        <ProductCard key={item.id} item={item} delay={i * 0.035}
+                          onClick={setSelected} onWish={toggleWish}
+                          wished={!!wishlist.find(w => w.id === item.id)}
+                          onViewStore={viewStore} />
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+
+              // Default: categorised horizontal scroll sections
+              const recent = displayListings.slice(0, 10);
+              const catSections = CATS.filter(c => c.id !== "all").map(c => ({
+                ...c,
+                items: displayListings.filter(item => item.category === c.id)
+              })).filter(c => c.items.length > 0);
+
+              const HScrollSection = ({ title, emoji, color, items, onSeeAll }) => (
+                <div style={{ marginBottom: 24 }}>
+                  {/* Section header */}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, padding: "0 2px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
                       <div style={{
-                        aspectRatio: "16/7", background: `linear-gradient(135deg,${color}25,${color}08)`,
-                        display: "flex", alignItems: "center", justifyContent: "center", position: "relative",
-                        overflow: "hidden", width: "100%"
-                      }}>
-                        {item.image_url
-                          ? <img src={item.image_url} alt={item.title} loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-                          : <span style={{ fontSize: "5rem" }}>{emoji}</span>
-                        }
-                        <div style={{
-                          position: "absolute", top: 10, left: 10, background: color,
-                          color: "#fff", borderRadius: 99, padding: "3px 10px", fontSize: "0.65rem", fontWeight: 800
-                        }}>{CATS.find(c => c.id === item.category)?.emoji} {item.category}</div>
-                        <button onClick={e => { e.stopPropagation(); toggleWish(item); }} style={{
-                          position: "absolute", top: 10, right: 10, background: "rgba(0,0,0,0.15)",
-                          border: "none", borderRadius: "50%", width: 32, height: 32,
-                          display: "flex", alignItems: "center", justifyContent: "center",
-                          fontSize: "1rem", cursor: "pointer"
-                        }}>{wishlist.find(w => w.id === item.id) ? "❤️" : "🤍"}</button>
-                        <div style={{
-                          position: "absolute", bottom: 10, left: 10, background: "#1D9E75",
-                          color: "#fff", borderRadius: 99, padding: "2px 9px", fontSize: "0.6rem", fontWeight: 800
-                        }}>✨ Latest</div>
-                      </div>
-                      <div style={{ padding: "12px 14px 14px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                        <div style={{ flex: 1, minWidth: 0, marginRight: 10 }}>
-                          <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--txt)", marginBottom: 3 }}>{item.title}</div>
-                          <div style={{ fontSize: "0.72rem", color: "var(--sub)" }}>📍 {item.location || "Campus"} · 🏪 {item.seller_name}</div>
+                        width: 28, height: 28, borderRadius: 8, background: color + "22",
+                        display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.9rem"
+                      }}>{emoji}</div>
+                      <span style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "0.92rem", color: "var(--txt)" }}>{title}</span>
+                      <span style={{ fontSize: "0.68rem", color: "var(--sub)", fontWeight: 600 }}>{items.length}</span>
+                    </div>
+                    <button onClick={onSeeAll} style={{
+                      background: "none", border: "none", color: color, fontSize: "0.75rem",
+                      fontWeight: 800, cursor: "pointer", fontFamily: "'Outfit',sans-serif"
+                    }}>See all →</button>
+                  </div>
+                  {/* Horizontal scroll row */}
+                  <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 6, marginLeft: -2, paddingLeft: 2 }}>
+                    {items.slice(0, 8).map((item, i) => {
+                      const c = CC[item.category] || "#F97316";
+                      return (
+                        <div key={item.id} onClick={() => setSelected(item)} style={{
+                          flexShrink: 0, width: 148, background: "var(--card)", borderRadius: 14,
+                          border: "1px solid var(--border)", overflow: "hidden", cursor: "pointer",
+                          animation: `fadeUp 0.3s ${i * 0.04}s both`,
+                          boxShadow: "0 2px 8px rgba(0,0,0,0.06)"
+                        }}>
+                          <div style={{
+                            aspectRatio: "1/1", background: c + "15", position: "relative",
+                            display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden"
+                          }}>
+                            {item.image_url
+                              ? <img src={item.image_url} alt={item.title} loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+                              : <span style={{ fontSize: "2.8rem" }}>{getEmoji(item)}</span>
+                            }
+                            <button onClick={e => { e.stopPropagation(); toggleWish(item); }} style={{
+                              position: "absolute", top: 6, right: 6, width: 28, height: 28,
+                              borderRadius: "50%", background: "rgba(0,0,0,0.2)", border: "none",
+                              fontSize: "0.85rem", cursor: "pointer", display: "flex",
+                              alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)"
+                            }}>{wishlist.find(w => w.id === item.id) ? "❤️" : "🤍"}</button>
+                          </div>
+                          <div style={{ padding: "8px 10px 10px" }}>
+                            <div style={{ fontWeight: 700, fontSize: "0.78rem", color: "var(--txt)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginBottom: 3 }}>{item.title}</div>
+                            <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "0.82rem", color: "#F97316" }}>{fmt(item.price)}</div>
+                            <div style={{ fontSize: "0.62rem", color: "var(--sub)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>🏪 {item.seller_name}</div>
+                          </div>
                         </div>
-                        <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.1rem", color: "#F97316", flexShrink: 0 }}>
-                          {fmt(item.price)}
-                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+
+              return (
+                <div>
+                  {/* 🔥 Latest Drops — full width featured + mini grid */}
+                  <div style={{ marginBottom: 24 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, padding: "0 2px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                        <div style={{ width: 28, height: 28, borderRadius: 8, background: "#F9731622", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.9rem" }}>🔥</div>
+                        <span style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "0.92rem", color: "var(--txt)" }}>Latest Drops</span>
                       </div>
                     </div>
-                  );
-                })}
-                {displayListings.length > 1 && (
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                    {displayListings.slice(1).map((item, i) => (
-                      <ProductCard key={item.id} item={item} delay={i * 0.035}
-                        onClick={setSelected} onWish={toggleWish}
-                        wished={!!wishlist.find(w => w.id === item.id)}
-                        onViewStore={viewStore} />
-                    ))}
+                    {/* Featured big card */}
+                    {recent.slice(0, 1).map(item => {
+                      const c = CC[item.category] || "#F97316";
+                      return (
+                        <div key={item.id} onClick={() => setSelected(item)} style={{
+                          background: "var(--card)", borderRadius: 16, overflow: "hidden", cursor: "pointer",
+                          border: "1px solid var(--border)", marginBottom: 10,
+                          boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
+                          animation: "fadeUp 0.38s cubic-bezier(0.22,1,0.36,1) both"
+                        }}>
+                          <div style={{
+                            aspectRatio: "16/7", background: c + "25", position: "relative",
+                            display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden"
+                          }}>
+                            {item.image_url
+                              ? <img src={item.image_url} alt={item.title} loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+                              : <span style={{ fontSize: "5rem" }}>{getEmoji(item)}</span>
+                            }
+                            <div style={{ position: "absolute", top: 10, left: 10, background: c, color: "#fff", borderRadius: 99, padding: "3px 10px", fontSize: "0.65rem", fontWeight: 800 }}>
+                              {CATS.find(x => x.id === item.category)?.emoji} {item.category}
+                            </div>
+                            <button onClick={e => { e.stopPropagation(); toggleWish(item); }} style={{
+                              position: "absolute", top: 10, right: 10, background: "rgba(0,0,0,0.2)",
+                              border: "none", borderRadius: "50%", width: 32, height: 32,
+                              display: "flex", alignItems: "center", justifyContent: "center",
+                              fontSize: "1rem", cursor: "pointer", backdropFilter: "blur(4px)"
+                            }}>{wishlist.find(w => w.id === item.id) ? "❤️" : "🤍"}</button>
+                            <div style={{ position: "absolute", bottom: 10, left: 10, background: "#1D9E75", color: "#fff", borderRadius: 99, padding: "2px 9px", fontSize: "0.6rem", fontWeight: 800 }}>✨ New</div>
+                          </div>
+                          <div style={{ padding: "12px 14px 14px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                            <div style={{ flex: 1, minWidth: 0, marginRight: 10 }}>
+                              <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--txt)", marginBottom: 3 }}>{item.title}</div>
+                              <div style={{ fontSize: "0.72rem", color: "var(--sub)" }}>📍 {item.location || "Campus"} · 🏪 {item.seller_name}</div>
+                            </div>
+                            <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.1rem", color: "#F97316", flexShrink: 0 }}>{fmt(item.price)}</div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {/* Recent items mini horizontal scroll */}
+                    {recent.length > 1 && (
+                      <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 6, paddingLeft: 2, marginLeft: -2 }}>
+                        {recent.slice(1).map((item, i) => {
+                          const c = CC[item.category] || "#F97316";
+                          return (
+                            <div key={item.id} onClick={() => setSelected(item)} style={{
+                              flexShrink: 0, width: 130, background: "var(--card)", borderRadius: 12,
+                              border: "1px solid var(--border)", overflow: "hidden", cursor: "pointer",
+                              animation: `fadeUp 0.3s ${i * 0.04}s both`
+                            }}>
+                              <div style={{
+                                aspectRatio: "1/1", background: c + "15", position: "relative",
+                                display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden"
+                              }}>
+                                {item.image_url
+                                  ? <img src={item.image_url} alt={item.title} loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+                                  : <span style={{ fontSize: "2.5rem" }}>{getEmoji(item)}</span>
+                                }
+                              </div>
+                              <div style={{ padding: "7px 9px 9px" }}>
+                                <div style={{ fontWeight: 700, fontSize: "0.75rem", color: "var(--txt)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.title}</div>
+                                <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "0.78rem", color: "#F97316", marginTop: 2 }}>{fmt(item.price)}</div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            )}
+
+                  {/* Category sections */}
+                  {catSections.map(section => (
+                    <HScrollSection
+                      key={section.id}
+                      title={section.label}
+                      emoji={section.emoji}
+                      color={section.color}
+                      items={section.items}
+                      onSeeAll={() => setCat(section.id)}
+                    />
+                  ))}
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}

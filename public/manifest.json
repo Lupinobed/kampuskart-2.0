@@ -1,7 +1,7 @@
 {
-  "name": "KampusKart - KU Marketplace",
-  "short_name": "KampusKart",
-  "description": "Buy & sell anything on Kenyatta University campus",
+  "name": "ShopmTaani - Campus & Mtaa Marketplace",
+  "short_name": "ShopmTaani",
+  "description": "Buy & sell anything on campus and mtaani — Nairobi's student marketplace",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F97316",
