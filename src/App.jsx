@@ -14,6 +14,7 @@ const supabase = createClient(
     }
   }
 );
+window._sb = supabase;
 /* === API SERVICE === */
 const api = {
   auth: {
@@ -660,6 +661,24 @@ function ProductCard({ item, onClick, onWish, wished, delay = 0, onViewStore }) 
 }
 
 /* === LISTING DETAIL === */
+function ExpandableDescription({ text }) {
+  const [expanded, setExpanded] = useState(false);
+  const isLong = text && text.length > 120;
+  const display = isLong && !expanded ? text.slice(0, 120) + "..." : text;
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <div style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--sub)", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 6 }}>Description</div>
+      <p style={{ fontSize: "0.87rem", color: "var(--txt)", lineHeight: 1.75, margin: 0 }}>{display}</p>
+      {isLong && (
+        <button onClick={() => setExpanded(e => !e)} style={{
+          background: "none", border: "none", color: "#F97316", fontFamily: "'Outfit',sans-serif",
+          fontWeight: 700, fontSize: "0.78rem", cursor: "pointer", padding: "4px 0", marginTop: 2
+        }}>{expanded ? "Show less ↑" : "Read more ↓"}</button>
+      )}
+    </div>
+  );
+}
+
 function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore, onReport }) {
   const emoji = getEmoji(item);
   const color = CC[item.category] || "#F97316";
@@ -738,7 +757,9 @@ function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore, onR
             {CATS.find(c => c.id === item.category)?.emoji || "📦"} {item.category}
           </div>
           <h2 style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.2rem", color: "var(--txt)", lineHeight: 1.25, marginBottom: 10 }}>{item.title}</h2>
-          <p style={{ fontSize: "0.87rem", color: "var(--sub)", lineHeight: 1.65, marginBottom: 16 }}>{item.description}</p>
+          {item.description ? (
+            <ExpandableDescription text={item.description} />
+          ) : null}
           <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
             <div style={{ flex: 1, background: "#FFF7ED", borderRadius: 12, padding: "12px 14px" }}>
               <div style={{ fontSize: "0.68rem", fontWeight: 700, color: "#F97316", marginBottom: 2 }}>PRICE</div>
@@ -1404,6 +1425,134 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
 }
 
 /* === MY SHOPS (Buyer's visited stores) === */
+function StoresPage({ onVisitStore, toast }) {
+  const [stores, setStores] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    setLoading(true);
+    // Fetch unique sellers from listings
+    fetch_stores();
+  }, []);
+
+  const fetch_stores = async () => {
+    try {
+      const sb = window._sb;
+      if (!sb) { setLoading(false); return; }
+      const { data } = await sb.from("listings")
+        .select("seller_id, seller_name, seller_phone, category")
+        .order("created_at", { ascending: false });
+      if (data) {
+        // Group by seller
+        const map = {};
+        data.forEach(item => {
+          if (!map[item.seller_id]) {
+            map[item.seller_id] = {
+              id: item.seller_id,
+              name: item.seller_name,
+              phone: item.seller_phone,
+              categories: new Set(),
+              count: 0
+            };
+          }
+          map[item.seller_id].count++;
+          if (item.category) map[item.seller_id].categories.add(item.category);
+        });
+        setStores(Object.values(map));
+      }
+    } catch (e) { console.warn(e); }
+    setLoading(false);
+  };
+
+  const colors = ["#F97316","#6366F1","#22C55E","#EC4899","#0EA5E9","#EAB308","#8B5CF6","#14B8A6"];
+  const getColor = (name) => colors[(name?.charCodeAt(0) || 0) % colors.length];
+
+  const filtered = stores.filter(s =>
+    !search || s.name?.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div style={{ paddingBottom: 80 }}>
+      {/* Header */}
+      <div style={{ background: "linear-gradient(135deg,#1A1A2E,#0F3460)", padding: "20px 16px 24px" }}>
+        <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#fff", fontSize: "1.2rem", marginBottom: 4 }}>🏪 All Stores</div>
+        <div style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.75rem", marginBottom: 14 }}>{stores.length} sellers on ShopmTaani</div>
+        <div style={{ background: "rgba(255,255,255,0.1)", borderRadius: 12, padding: "10px 14px", display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ fontSize: "0.9rem" }}>🔍</span>
+          <input value={search} onChange={e => setSearch(e.target.value)}
+            placeholder="Search stores..."
+            style={{ background: "none", border: "none", outline: "none", color: "#fff", fontFamily: "'Outfit',sans-serif", fontSize: "0.85rem", width: "100%" }} />
+        </div>
+      </div>
+
+      <div style={{ padding: "14px 12px" }}>
+        {loading ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {[1,2,3,4].map(i => (
+              <div key={i} style={{ background: "var(--card)", borderRadius: 14, padding: 14, border: "1px solid var(--border)", display: "flex", gap: 12, alignItems: "center" }}>
+                <div style={{ width: 52, height: 52, borderRadius: "50%", background: "var(--border)" }} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ height: 14, width: "60%", background: "var(--border)", borderRadius: 6, marginBottom: 8 }} />
+                  <div style={{ height: 10, width: "40%", background: "var(--border)", borderRadius: 6 }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div style={{ textAlign: "center", padding: "48px 20px", color: "var(--sub)" }}>
+            <div style={{ fontSize: "3rem", marginBottom: 10 }}>🏪</div>
+            <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "var(--txt)" }}>No stores found</div>
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {filtered.map((store, i) => {
+              const color = getColor(store.name);
+              const cats = [...(store.categories || [])].slice(0, 3);
+              return (
+                <div key={store.id} onClick={() => onVisitStore(store.id, store.name)}
+                  style={{
+                    background: "var(--card)", borderRadius: 16, border: "1px solid var(--border)",
+                    padding: "14px", display: "flex", alignItems: "center", gap: 12,
+                    cursor: "pointer", animation: `fadeUp 0.3s ${i * 0.04}s both`,
+                    transition: "box-shadow 0.15s"
+                  }}>
+                  {/* Avatar */}
+                  <div style={{
+                    width: 56, height: 56, borderRadius: "50%", flexShrink: 0,
+                    background: `linear-gradient(135deg,${color},${color}88)`,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    color: "#fff", fontWeight: 900, fontFamily: "'Outfit',sans-serif",
+                    fontSize: "1.4rem", border: `2px solid ${color}33`
+                  }}>{(store.name || "S")[0].toUpperCase()}</div>
+
+                  {/* Info */}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, fontSize: "0.92rem", color: "var(--txt)", marginBottom: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{store.name}</div>
+                    {/* Category tags */}
+                    <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginBottom: 4 }}>
+                      {cats.map(cat => (
+                        <span key={cat} style={{
+                          background: color + "18", color, fontSize: "0.6rem", fontWeight: 700,
+                          padding: "2px 7px", borderRadius: 99
+                        }}>{cat}</span>
+                      ))}
+                    </div>
+                    <div style={{ fontSize: "0.68rem", color: "var(--sub)" }}>🛍️ {store.count} item{store.count !== 1 ? "s" : ""} listed</div>
+                  </div>
+
+                  {/* Arrow */}
+                  <div style={{ color: "var(--sub)", fontSize: "1.1rem", flexShrink: 0 }}>›</div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function MyShops({ onVisitStore }) {
   const [stores, setStores] = useState([]);
 
@@ -1490,6 +1639,19 @@ export default function ShopmTaani() {
   const [accountTab, setAccountTab] = useState("overview");
   const [storePage, setStorePage] = useState(null);
   const [nearMe, setNearMe] = useState(false);
+
+  // Handle browser back button
+  useEffect(() => {
+    const handlePopState = () => {
+      if (selected) { setSelected(null); return; }
+      if (storePage) { setStorePage(null); return; }
+      if (showPost) { setShowPost(false); return; }
+      if (showCart) { setShowCart(false); return; }
+      if (showAuth) { setShowAuth(false); return; }
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [selected, storePage, showPost, showCart, showAuth]);
   const [userLocation, setUserLocation] = useState(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const rootRef = useRef();
@@ -1604,6 +1766,16 @@ Edge/Firefox:
     setToast({ msg, type });
     setTimeout(() => setToast(null), 2500);
   }, []);
+
+  const openItem = (item) => {
+    window.history.pushState({ modal: "item" }, "");
+    setSelected(item);
+  };
+
+  const openStore = (id, name, locked) => {
+    window.history.pushState({ modal: "store" }, "");
+    setStorePage({ id, name, locked });
+  };
 
   const toggleWish = item => {
     const has = wishlist.find(i => i.id === item.id);
@@ -1878,7 +2050,7 @@ Edge/Firefox:
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                       {displayListings.map((item, i) => (
                         <ProductCard key={item.id} item={item} delay={i * 0.035}
-                          onClick={setSelected} onWish={toggleWish}
+                          onClick={openItem} onWish={toggleWish}
                           wished={!!wishlist.find(w => w.id === item.id)}
                           onViewStore={viewStore} />
                       ))}
@@ -1916,7 +2088,7 @@ Edge/Firefox:
                     {items.slice(0, 8).map((item, i) => {
                       const c = CC[item.category] || "#F97316";
                       return (
-                        <div key={item.id} onClick={() => setSelected(item)} style={{
+                        <div key={item.id} onClick={() => openItem(item)} style={{
                           flexShrink: 0, width: 148, background: "var(--card)", borderRadius: 14,
                           border: "1px solid var(--border)", overflow: "hidden", cursor: "pointer",
                           animation: `fadeUp 0.3s ${i * 0.04}s both`,
@@ -1963,7 +2135,7 @@ Edge/Firefox:
                     {recent.slice(0, 1).map(item => {
                       const c = CC[item.category] || "#F97316";
                       return (
-                        <div key={item.id} onClick={() => setSelected(item)} style={{
+                        <div key={item.id} onClick={() => openItem(item)} style={{
                           background: "var(--card)", borderRadius: 16, overflow: "hidden", cursor: "pointer",
                           border: "1px solid var(--border)", marginBottom: 10,
                           boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
@@ -2004,7 +2176,7 @@ Edge/Firefox:
                         {recent.slice(1).map((item, i) => {
                           const c = CC[item.category] || "#F97316";
                           return (
-                            <div key={item.id} onClick={() => setSelected(item)} style={{
+                            <div key={item.id} onClick={() => openItem(item)} style={{
                               flexShrink: 0, width: 130, background: "var(--card)", borderRadius: 12,
                               border: "1px solid var(--border)", overflow: "hidden", cursor: "pointer",
                               animation: `fadeUp 0.3s ${i * 0.04}s both`
@@ -2048,6 +2220,10 @@ Edge/Firefox:
       )}
 
       {/* WISHLIST */}
+      {!storePage && navTab === "stores" && (
+        <StoresPage onVisitStore={(id, name) => viewStore(id, name, false)} toast={showToast} />
+      )}
+
       {!storePage && navTab === "myshops" && (
         <div style={{ padding: "16px 12px", paddingBottom: 80 }}>
           <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.1rem", color: "var(--txt)", marginBottom: 16 }}>🏪 My Shops</div>
@@ -2067,7 +2243,7 @@ Edge/Firefox:
             : <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               {wishlist.map((item, i) => (
                 <ProductCard key={item.id} item={item} delay={i * 0.05}
-                  onClick={setSelected} onWish={toggleWish} wished={true} onViewStore={viewStore} />
+                  onClick={openItem} onWish={toggleWish} wished={true} onViewStore={viewStore} />
               ))}
             </div>
           }
@@ -2199,7 +2375,7 @@ Edge/Firefox:
         }}>
           {[
             { id: "home", emoji: "🏠", label: "Home" },
-            { id: "search", emoji: "🔍", label: "Search" },
+            { id: "stores", emoji: "🏪", label: "Stores" },
             { id: "sell", emoji: "➕", label: "Sell", special: true },
             { id: "wishlist", emoji: "🤍", label: "Wishlist", badge: wishlist.length },
             { id: "account", emoji: "👤", label: "Account" },
