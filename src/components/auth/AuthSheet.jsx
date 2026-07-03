@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { api } from "../../lib/api.js";
+
 export function AuthSheet({ onClose, onAuth, toast }) {
   const [tab, setTab] = useState("login");
   const [f, setF] = useState({ name: "", email: "", pass: "", phone: "" });
