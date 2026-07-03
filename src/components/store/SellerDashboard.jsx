@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { CC, fmt, getEmoji, getShareableStoreLink } from "../../lib/helpers.js";
+import { api } from "../../lib/api.js";
 import { QRModal } from "../ui/QRModal.jsx";
 import { SkeletonCard } from "../ui/SkeletonCard.jsx";
 export function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
