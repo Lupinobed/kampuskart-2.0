@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { CATS } from "../../lib/helpers.js";
-import { api } from "../../lib/api.js";
+import { CATS } from "../../lib/helpers";
+import { api } from "../../lib/api";
 import { ImageUploader } from "./ImageUploader.jsx";
 
 export function PostSheet({ onClose, onPost, user, toast, editItem = null }) {

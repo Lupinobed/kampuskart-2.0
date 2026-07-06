@@ -2,33 +2,33 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import KKLogo from "./KKLogo.jsx";
 
 // Lib
-import { CATS, CC, BANNERS, fmt, getEmoji, getStoreIdFromURL, getShareableStoreLink, shuffleArray, sanitize } from "./lib/helpers.js";
-import { api, supabase } from "./lib/api.js";
+import { CATS, CC, BANNERS, fmt, getEmoji, getStoreIdFromURL, getShareableStoreLink, setStoreURL, shuffleArray, sanitize } from "./lib/helpers";
+import { api, supabase } from "./lib/api";
 
 // UI Components
-import { QRModal } from "./components/ui/QRModal.jsx";
-import { Toast } from "./components/ui/Toast.jsx";
-import { SkeletonCard } from "./components/ui/SkeletonCard.jsx";
-import { InstallBanner } from "./components/ui/InstallBanner.jsx";
-import { InstallPrompt } from "./components/ui/InstallPrompt.jsx";
+import { QRModal } from "./components/ui/QRModal";
+import { Toast } from "./components/ui/Toast";
+import { SkeletonCard } from "./components/ui/SkeletonCard";
+import { InstallBanner } from "./components/ui/InstallBanner";
+import { InstallPrompt } from "./components/ui/InstallPrompt";
 
 // Home Components
-import { Splash } from "./components/home/Splash.jsx";
-import { BannerCarousel } from "./components/home/BannerCarousel.jsx";
-import { ProductCard } from "./components/home/ProductCard.jsx";
+import { Splash } from "./components/home/Splash";
+import { BannerCarousel } from "./components/home/BannerCarousel";
+import { ProductCard } from "./components/home/ProductCard";
 
 // Listing Components
-import { ListingDetail } from "./components/listing/ListingDetail.jsx";
-import { PostSheet } from "./components/listing/PostSheet.jsx";
+import { ListingDetail } from "./components/listing/ListingDetail";
+import { PostSheet } from "./components/listing/PostSheet";
 
 // Store Components
-import { SellerDashboard } from "./components/store/SellerDashboard.jsx";
-import { StorePage } from "./components/store/StorePage.jsx";
-import { MyShops } from "./components/store/MyShops.jsx";
+import { SellerDashboard } from "./components/store/SellerDashboard";
+import { StorePage } from "./components/store/StorePage";
+import { MyShops } from "./components/store/MyShops";
 
 // Auth & Cart
-import { AuthSheet } from "./components/auth/AuthSheet.jsx";
-import { CartSheet } from "./components/cart/CartSheet.jsx";
+import { AuthSheet } from "./components/auth/AuthSheet";
+import { CartSheet } from "./components/cart/CartSheet";
 
 const STYLES = `
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');

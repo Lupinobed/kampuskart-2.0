@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { api } from "../../lib/api.js";
+import { api } from "../../lib/api";
 
 export function ImageUploader({ value, onChange, uploading, setUploading, toast }) {
   const fileRef = useRef();

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { api } from "../../lib/api.js";
+import { api } from "../../lib/api";
 
 export function AuthSheet({ onClose, onAuth, toast }) {
   const [tab, setTab] = useState("login");

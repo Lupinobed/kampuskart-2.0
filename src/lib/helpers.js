@@ -31,6 +31,12 @@ export function getEmoji(item) {
 }
 export function getStoreIdFromURL() { return new URLSearchParams(window.location.search).get("store"); }
 export function getShareableStoreLink(id) { return `${window.location.origin}${window.location.pathname}?store=${id}`; }
+export function setStoreURL(userId) {
+  const url = new URL(window.location.href);
+  if (userId) url.searchParams.set("store", userId);
+  else url.searchParams.delete("store");
+  window.history.pushState({}, "", url.toString());
+}
 export function shuffleArray(arr) {
   const a = [...arr];
   for (let i = a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
