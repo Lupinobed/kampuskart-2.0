@@ -2,6 +2,10 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createClient } from "@supabase/supabase-js";
 import KKLogo from "./KKLogo.jsx";
 
+// ============================================================
+// SECTION 1: SUPABASE CLIENT + API
+// ============================================================
+
 /* === SUPABASE CLIENT === */
 const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
@@ -98,9 +102,7 @@ const api = {
     },
     async create({ title, description, price, category, location, image_url }) {
   const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-  
-  console.log("Session:", session); // debug
-  console.log("User ID:", session?.user?.id); // debug
+
 
   if (!session || !session.user) throw new Error("Not logged in");
   
@@ -117,8 +119,6 @@ const api = {
     seller_name: profile?.name || session.user.email.split("@")[0],
     seller_phone: profile?.phone || null,
   };
-
-  console.log("Inserting:", insertData); // debug
 
   const { data, error } = await supabase
     .from("listings")
@@ -162,159 +162,14 @@ const api = {
   }
 };
 
-const CATS = [
-  { id: "all", label: "All", emoji: "🛒", color: "#F97316" },
-  { id: "fashion", label: "Fashion", emoji: "👗", color: "#EC4899" },
-  { id: "phones", label: "Phones", emoji: "📱", color: "#6366F1" },
-  { id: "laptops", label: "Laptops", emoji: "💻", color: "#0EA5E9" },
-  { id: "food", label: "Food", emoji: "🍲", color: "#22C55E" },
-  { id: "household", label: "Household", emoji: "🏠", color: "#EAB308" },
-  { id: "books", label: "Books", emoji: "📚", color: "#8B5CF6" },
-  { id: "services", label: "Services", emoji: "⚙️", color: "#14B8A6" },
-  { id: "snacks", label: "Snacks", emoji: "🍿", color: "#F43F5E" },
-];
+// ============================================================
+// SECTION 2: CONSTANTS & HELPERS (see ./helpers.js)
+// ============================================================
+import { CATS, CC, BANNERS, fmt, getEmoji, getStoreIdFromURL, setStoreURL, getShareableStoreLink, shuffleArray, sanitize } from "./helpers.js";
 
-const CC = { fashion: "#EC4899", phones: "#6366F1", laptops: "#0EA5E9", food: "#22C55E", household: "#EAB308", books: "#8B5CF6", services: "#14B8A6", snacks: "#F43F5E", all: "#F97316" };
-
-const BANNERS = [
-  { bg: "linear-gradient(135deg,#1A1A2E,#0F3460)", title: "Welcome to ShopmTaani ⚡", sub: "Buy & sell anything around campus", emoji: "🔥", accent: "#F97316" },
-  { bg: "linear-gradient(135deg,#064E3B,#065F46)", title: "Campus Food 🍲", sub: "Fresh meals delivered daily", emoji: "🍽️", accent: "#34D399" },
-  { bg: "linear-gradient(135deg,#1E1B4B,#312E81)", title: "Tech Deals 📱", sub: "Phones & laptops at student prices", emoji: "💻", accent: "#A5B4FC" },
-];
-
-const fmt = n => `KSh ${Number(n).toLocaleString()}`;
-
-/* === QR CODE MODAL === */
-function QRModal({ url, title, onClose }) {
-  const canvasRef = useRef();
-  const [ready, setReady] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    const existing = document.getElementById("qrcode-script");
-    const generate = () => {
-      if (canvasRef.current) {
-        canvasRef.current.innerHTML = "";
-        const size = Math.min(window.innerWidth - 100, 200);
-        new window.QRCode(canvasRef.current, {
-          text: url, width: size, height: size,
-          colorDark: "#1A1A2E", colorLight: "#ffffff",
-          correctLevel: window.QRCode?.CorrectLevel?.H,
-        });
-        setReady(true);
-      }
-    };
-    if (window.QRCode) { generate(); return; }
-    if (existing) { existing.onload = generate; return; }
-    const script = document.createElement("script");
-    script.id = "qrcode-script";
-    script.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
-    script.onload = generate;
-    document.head.appendChild(script);
-  }, [url]);
-
-  const handleDownload = () => {
-    const canvas = canvasRef.current?.querySelector("canvas");
-    if (!canvas) return;
-    const link = document.createElement("a");
-    link.download = `${(title || "store").replace(/\s+/g, "_")}_QR.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-  };
-
-  const handleCopy = () => {
-    navigator.clipboard?.writeText(url).then(() => {
-      setCopied(true); setTimeout(() => setCopied(false), 2000);
-    });
-  };
-
-  return (
-    <>
-      <div onClick={onClose} style={{ position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",zIndex:9998,backdropFilter:"blur(4px)" }} />
-      <div style={{
-        position:"fixed",
-        top:"50%",left:"50%",transform:"translate(-50%,-50%)",
-        zIndex:9999,
-        width:"calc(100% - 32px)",maxWidth:340,
-        maxHeight:"calc(100vh - 40px)",
-        overflowY:"auto",
-        background:"var(--card)",borderRadius:22,padding:"18px 16px 16px",
-        boxShadow:"0 20px 60px rgba(0,0,0,0.35)",
-        animation:"installSlide 0.3s cubic-bezier(0.22,1,0.36,1) both"
-      }}>
-        <button onClick={onClose} style={{
-          position:"absolute",top:12,right:12,background:"var(--bg)",
-          border:"none",borderRadius:"50%",width:28,height:28,
-          display:"flex",alignItems:"center",justifyContent:"center",
-          cursor:"pointer",color:"var(--sub)",fontSize:"0.85rem",zIndex:1
-        }}>✕</button>
-        <div style={{ textAlign:"center",marginBottom:10 }}>
-          <div style={{ fontSize:"1.3rem",marginBottom:3 }}>📲</div>
-          <div style={{ fontFamily:"'Outfit',sans-serif",fontWeight:900,fontSize:"0.95rem",color:"var(--txt)",paddingRight:30 }}>
-            {(title && !title.includes("@")) ? title : title?.split("@")[0]}'s Store
-          </div>
-          <div style={{ fontSize:"0.7rem",color:"var(--sub)",marginTop:2 }}>Scan to view this store on ShopmTaani</div>
-        </div>
-        <div style={{
-          display:"flex",justifyContent:"center",alignItems:"center",
-          background:"#fff",borderRadius:14,padding:12,marginBottom:10,
-          border:"2px solid var(--border)"
-        }}>
-          {!ready && <div style={{ color:"#888",fontSize:"0.8rem",padding:"60px 0" }}>Generating QR...</div>}
-          <div ref={canvasRef} style={{ display:ready?"block":"none",maxWidth:"100%" }} />
-        </div>
-        <div style={{ fontSize:"0.62rem",color:"var(--sub)",textAlign:"center",marginBottom:10,wordBreak:"break-all",padding:"0 4px" }}>
-          🔗 {url.length > 48 ? url.slice(0,48)+"…" : url}
-        </div>
-        <div style={{ display:"flex",gap:8 }}>
-          <button onClick={handleCopy} style={{
-            flex:1,background:copied?"#F0FFF4":"var(--bg)",border:"1px solid var(--border)",borderRadius:12,
-            padding:"10px 6px",cursor:"pointer",fontFamily:"'Outfit',sans-serif",
-            fontWeight:700,fontSize:"0.78rem",color:copied?"#22C55E":"var(--txt)",transition:"all 0.2s"
-          }}>{copied?"✅ Copied!":"📋 Copy Link"}</button>
-          <button onClick={handleDownload} style={{
-            flex:1,background:"linear-gradient(135deg,#1A1A2E,#0F3460)",border:"none",borderRadius:12,
-            padding:"10px 6px",cursor:"pointer",fontFamily:"'Outfit',sans-serif",
-            fontWeight:700,fontSize:"0.78rem",color:"#fff"
-          }}>⬇️ Save QR</button>
-        </div>
-      </div>
-    </>
-  );
-}
-
-
-function getEmoji(item) {
-  const t = (item.title || "").toLowerCase();
-  if (t.includes("phone") || t.includes("iphone") || t.includes("samsung") || t.includes("tecno") || t.includes("infinix")) return "📱";
-  if (t.includes("laptop") || t.includes("hp") || t.includes("dell") || t.includes("mac") || t.includes("lenovo")) return "💻";
-  if (t.includes("dress") || t.includes("jeans") || t.includes("shirt") || t.includes("shoe") || t.includes("sneaker")) return "👗";
-  if (t.includes("chapati") || t.includes("pilau") || t.includes("beans") || t.includes("rice") || t.includes("ugali")) return "🍲";
-  if (t.includes("mandazi") || t.includes("chai") || t.includes("chips") || t.includes("snack")) return "🍿";
-  if (t.includes("book") || t.includes("notes") || t.includes("calculator") || t.includes("textbook")) return "📚";
-  if (t.includes("carpet") || t.includes("chair") || t.includes("fridge") || t.includes("furniture")) return "🏠";
-  if (t.includes("design") || t.includes("tutoring") || t.includes("cv") || t.includes("service")) return "⚙️";
-  return { fashion: "👗", phones: "📱", laptops: "💻", food: "🍲", household: "🏠", books: "📚", services: "⚙️", snacks: "🍿" }[item.category] || "📦";
-}
-
-/* === URL-BASED STORE ROUTING === */
-function getStoreIdFromURL() {
-  const params = new URLSearchParams(window.location.search);
-  return params.get("store");
-}
-function setStoreURL(userId) {
-  const url = new URL(window.location.href);
-  if (userId) url.searchParams.set("store", userId);
-  else url.searchParams.delete("store");
-  window.history.pushState({}, "", url.toString());
-}
-function getShareableStoreLink(userId) {
-  const url = new URL(window.location.href);
-  url.searchParams.set("store", userId);
-  return url.toString();
-}
-
-/* === STYLES === */
+// ============================================================
+// SECTION 3: GLOBAL STYLES
+// ============================================================
 const STYLES = `
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
@@ -346,6 +201,9 @@ html,body{width:100%;max-width:100vw;overflow-x:hidden;background:var(--bg);tran
 `;
 
 /* === SPLASH === */
+// ============================================================
+// SECTION 4: UI COMPONENTS (Toast, Skeleton, QR, Install)
+// ============================================================
 function Splash({ done }) {
   const [out, setOut] = useState(false);
   useEffect(() => { const t = setTimeout(() => setOut(true), 1800); return () => clearTimeout(t); }, []);
@@ -568,6 +426,9 @@ function InstallPrompt({ onInstall, onDismiss, hasNativeInstall }) {
 }
 
 /* === BANNER CAROUSEL === */
+// ============================================================
+// SECTION 5: HOME COMPONENTS (Banner, ProductCard)
+// ============================================================
 function BannerCarousel() {
   const [idx, setIdx] = useState(0);
   const ref = useRef();
@@ -599,6 +460,7 @@ function BannerCarousel() {
 }
 
 /* === PRODUCT CARD === */
+/** Single item card shown in the home feed grid/rows */
 function ProductCard({ item, onClick, onWish, wished, delay = 0, onViewStore }) {
   const emoji = getEmoji(item);
   const color = CC[item.category] || "#F97316";
@@ -661,6 +523,9 @@ function ProductCard({ item, onClick, onWish, wished, delay = 0, onViewStore }) 
 }
 
 /* === LISTING DETAIL === */
+// ============================================================
+// SECTION 6: LISTING COMPONENTS (Detail, Post, ImageUploader)
+// ============================================================
 function ExpandableDescription({ text }) {
   const [expanded, setExpanded] = useState(false);
   const isLong = text && text.length > 120;
@@ -679,6 +544,7 @@ function ExpandableDescription({ text }) {
   );
 }
 
+/** Full item detail modal — shown when a product card is tapped */
 function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore, onReport }) {
   const emoji = getEmoji(item);
   const color = CC[item.category] || "#F97316";
@@ -840,6 +706,9 @@ function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore, onR
 }
 
 /* === CART === */
+// ============================================================
+// SECTION 7: CART & AUTH
+// ============================================================
 function CartSheet({ items, onClose, onRemove }) {
   const total = items.reduce((s, i) => s + i.price, 0);
   return (
@@ -901,6 +770,7 @@ function CartSheet({ items, onClose, onRemove }) {
 }
 
 /* === AUTH SHEET === */
+/** Login / Register bottom sheet */
 function AuthSheet({ onClose, onAuth, toast }) {
   const [tab, setTab] = useState("login");
   const [f, setF] = useState({ name: "", email: "", pass: "", phone: "" });
@@ -1022,6 +892,7 @@ function ImageUploader({ value, onChange, uploading, setUploading, toast }) {
 }
 
 /* === POST / EDIT SHEET === */
+/** Create / Edit listing bottom sheet */
 function PostSheet({ onClose, onPost, user, toast, editItem = null }) {
   const [f, setF] = useState({
     title: editItem?.title || "",
@@ -1120,6 +991,10 @@ function PostSheet({ onClose, onPost, user, toast, editItem = null }) {
 }
 
 /* === SELLER DASHBOARD === */
+// ============================================================
+// SECTION 8: STORE COMPONENTS (Dashboard, StorePage, Shops)
+// ============================================================
+/** Seller-facing dashboard: stats, listings management, OOS toggle */
 function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1303,6 +1178,7 @@ function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
 }
 
 /* === STORE PAGE === */
+/** Individual seller store — opened via QR scan or store directory */
 function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist, toast, user, isLocked }) {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1425,6 +1301,7 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
 }
 
 /* === MY SHOPS (Buyer's visited stores) === */
+/** Browseable directory of all sellers on the platform */
 function StoresPage({ onVisitStore, toast }) {
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1553,6 +1430,7 @@ function StoresPage({ onVisitStore, toast }) {
   );
 }
 
+/** Buyer's saved stores — auto-populated when they visit a store */
 function MyShops({ onVisitStore }) {
   const [stores, setStores] = useState([]);
 
@@ -1615,6 +1493,9 @@ function MyShops({ onVisitStore }) {
 }
 
 /* === MAIN APP === */
+// ============================================================
+// SECTION 9: MAIN APP
+// ============================================================
 export default function ShopmTaani() {
   const [splash, setSplash] = useState(true);
   const [listings, setListings] = useState([]);
@@ -1721,7 +1602,6 @@ Edge/Firefox:
 1. Visit app in Chrome/Edge for install option
       `;
       showToast("Check browser menu for install option", "info");
-      console.log(instructions);
       return;
     }
     try {
