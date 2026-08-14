@@ -12,7 +12,6 @@ import { SkeletonCard } from "./components/ui/SkeletonCard.jsx";
 import { Toast } from "./components/ui/Toast.jsx";
 import { InstallBanner } from "./components/ui/InstallBanner.jsx";
 import { InstallPrompt } from "./components/ui/InstallPrompt.jsx";
-import { BannerCarousel } from "./components/home/BannerCarousel.jsx";
 import { ProductCard } from "./components/home/ProductCard.jsx";
 import { AuthSheet } from "./components/auth/AuthSheet.jsx";
 import { CartSheet } from "./components/cart/CartSheet.jsx";
@@ -57,7 +56,7 @@ export default function ShopmTaani() {
   const [storePage, setStorePage] = useState(null);
   const [nearMe, setNearMe] = useState(false);
   const [editProfile, setEditProfile] = useState(false);
-  const [profileForm, setProfileForm] = useState({ name: "", email: "", phone: "", storeName: "" });
+  const [profileForm, setProfileForm] = useState({ name: "", email: "", phone: "" });
 
   // Handle browser back button
   useEffect(() => {
@@ -232,8 +231,7 @@ Edge/Firefox:
     setProfileForm({
       name: user.name,
       email: user.email,
-      phone: user.phone || "",
-      storeName: user.name // Default store name to user name
+      phone: user.phone || ""
     });
     setEditProfile(true);
   };
@@ -242,14 +240,12 @@ Edge/Firefox:
     try {
       await api.auth.updateProfile(user.id, {
         name: profileForm.name,
-        phone: profileForm.phone,
-        store_name: profileForm.storeName
+        phone: profileForm.phone
       });
       setUser(prev => ({
         ...prev,
         name: profileForm.name,
-        phone: profileForm.phone,
-        storeName: profileForm.storeName
+        phone: profileForm.phone
       }));
       setEditProfile(false);
       showToast("Profile updated successfully!", "success");
@@ -368,8 +364,7 @@ Edge/Firefox:
       {/* HOME */}
       {!storePage && navTab === "home" && (
         <div>
-          <BannerCarousel />
-          <div style={{ background: "var(--card)", marginTop: 8, paddingTop: 10, borderBottom: "1px solid var(--border)" }}>
+          <div style={{ background: "var(--card)", paddingTop: 10, borderBottom: "1px solid var(--border)" }}>
             <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "0 12px 10px" }}>
               {CATS.map(c => (
                 <button key={c.id} onClick={() => setCat(c.id)} style={{
@@ -846,20 +841,6 @@ Edge/Firefox:
                   value={profileForm.phone}
                   onChange={e => setProfileForm(prev => ({ ...prev, phone: e.target.value }))}
                   placeholder="Your phone number"
-                  style={{
-                    width: "100%", background: "var(--bg)", border: "1px solid var(--border)",
-                    borderRadius: 12, padding: "12px 14px", fontSize: "0.9rem",
-                    fontFamily: "'Plus Jakarta Sans',sans-serif", color: "var(--txt)", outline: "none"
-                  }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: "block", fontWeight: 700, fontSize: "0.85rem", color: "var(--txt)", marginBottom: 6 }}>Store Name</label>
-                <input
-                  value={profileForm.storeName}
-                  onChange={e => setProfileForm(prev => ({ ...prev, storeName: e.target.value }))}
-                  placeholder="Your store name"
                   style={{
                     width: "100%", background: "var(--bg)", border: "1px solid var(--border)",
                     borderRadius: 12, padding: "12px 14px", fontSize: "0.9rem",

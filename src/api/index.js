@@ -66,10 +66,10 @@ export const api = {
       }
       return { id: user.id, name: profile?.name || user.email, email: user.email, phone: profile?.phone, storeName: profile?.store_name };
     },
-    async updateProfile(userId, { name, phone, store_name }) {
+    async updateProfile(userId, { name, phone }) {
       const { data, error } = await supabase
         .from("profiles")
-        .update({ name, phone, store_name })
+        .update({ name, phone })
         .eq("id", userId)
         .select()
         .single();
