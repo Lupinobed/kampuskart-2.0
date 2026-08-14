@@ -64,7 +64,17 @@ export const api = {
       } catch {
         profile = null;
       }
-      return { id: user.id, name: profile?.name || user.email, email: user.email, phone: profile?.phone };
+      return { id: user.id, name: profile?.name || user.email, email: user.email, phone: profile?.phone, storeName: profile?.store_name };
+    },
+    async updateProfile(userId, { name, phone, store_name }) {
+      const { data, error } = await supabase
+        .from("profiles")
+        .update({ name, phone, store_name })
+        .eq("id", userId)
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+      return data;
     },
   },
   listings: {

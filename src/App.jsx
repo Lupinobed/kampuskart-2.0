@@ -56,6 +56,8 @@ export default function ShopmTaani() {
   const [accountTab, setAccountTab] = useState("overview");
   const [storePage, setStorePage] = useState(null);
   const [nearMe, setNearMe] = useState(false);
+  const [editProfile, setEditProfile] = useState(false);
+  const [profileForm, setProfileForm] = useState({ name: "", email: "", phone: "", storeName: "" });
 
   // Handle browser back button
   useEffect(() => {
@@ -226,6 +228,36 @@ Edge/Firefox:
     }
   };
 
+  const handleEditProfile = () => {
+    setProfileForm({
+      name: user.name,
+      email: user.email,
+      phone: user.phone || "",
+      storeName: user.name // Default store name to user name
+    });
+    setEditProfile(true);
+  };
+
+  const handleSaveProfile = async () => {
+    try {
+      await api.auth.updateProfile(user.id, {
+        name: profileForm.name,
+        phone: profileForm.phone,
+        store_name: profileForm.storeName
+      });
+      setUser(prev => ({
+        ...prev,
+        name: profileForm.name,
+        phone: profileForm.phone,
+        storeName: profileForm.storeName
+      }));
+      setEditProfile(false);
+      showToast("Profile updated successfully!", "success");
+    } catch (e) {
+      showToast(e.message || "Failed to update profile", "error");
+    }
+  };
+
   const handleNearMe = () => {
     if (nearMe) { setNearMe(false); return; }
     setLocationLoading(true);
@@ -279,46 +311,32 @@ Edge/Firefox:
       )}
 
       {/* TOP BAR */}
-      <div style={{ background: "#F97316", padding: "10px 14px 11px", position: "sticky", top: 0, zIndex: 200 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+      <div style={{ background: "#F97316", padding: "12px 16px 14px", position: "sticky", top: 0, zIndex: 200 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
           <div style={{
-            fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.3rem",
-            color: "#fff", letterSpacing: "-0.03em", display: "flex", alignItems: "center", gap: 8
+            fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.4rem",
+            color: "#fff", letterSpacing: "-0.03em", display: "flex", alignItems: "center", gap: 10
           }}>
-            <KKLogo size={32} showBadge={false} onClick={closeStore} />
-            <span style={{ fontSize: "1.1rem" }}>ShopmTaani</span>
-            {!storePage && (
-              <span style={{
-                background: "#EF4444", color: "#fff", fontSize: "0.58rem", fontWeight: 800,
-                padding: "2px 7px", borderRadius: 99, display: "inline-flex", alignItems: "center", gap: 3
-              }}>
-                <span style={{ width: 5, height: 5, background: "#fff", borderRadius: "50%", animation: "pulse 1s infinite", display: "inline-block" }} />
-                LIVE
-              </span>
-            )}
+            <KKLogo size={36} showBadge={false} onClick={closeStore} />
+            <span>ShopmTaani</span>
             {storePage && (
-              <span style={{ fontSize: "0.6rem", color: "rgba(255,255,255,0.7)", fontWeight: 600 }}>
-                / 🏪 {storePage.name}
+              <span style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.75)", fontWeight: 600, marginLeft: 4 }}>
+                / {storePage.name}
               </span>
             )}
           </div>
-          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <button onClick={() => setDark(d => !d)} style={{
-              background: "rgba(255,255,255,0.2)", border: "none", borderRadius: "50%",
-              width: 32, height: 32, cursor: "pointer", fontSize: "0.9rem",
-              display: "flex", alignItems: "center", justifyContent: "center"
-            }}>{dark ? "☀️" : "🌙"}</button>
-            <button onClick={() => setShowCart(true)} style={{ background: "none", border: "none", cursor: "pointer", position: "relative", color: "#fff", fontSize: "1.35rem" }}>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <button onClick={() => setShowCart(true)} style={{ background: "none", border: "none", cursor: "pointer", position: "relative", color: "#fff", fontSize: "1.4rem" }}>
               🛍️
               {cart.length > 0 && <span style={{
-                position: "absolute", top: -5, right: -5, background: "#1A1A2E",
-                color: "#fff", borderRadius: 99, fontSize: "0.6rem", fontWeight: 800,
-                padding: "1px 5px", minWidth: 16, textAlign: "center", animation: "cartBump 0.4s ease"
+                position: "absolute", top: -4, right: -4, background: "#1A1A2E",
+                color: "#fff", borderRadius: 99, fontSize: "0.65rem", fontWeight: 800,
+                padding: "2px 6px", minWidth: 18, textAlign: "center"
               }}>{cart.length}</span>}
             </button>
             <button onClick={() => user ? setNavTab("account") : setShowAuth(true)} style={{
               background: "rgba(255,255,255,0.2)", border: "none", borderRadius: 99,
-              padding: "6px 13px", color: "#fff", fontWeight: 700, fontSize: "0.78rem",
+              padding: "8px 14px", color: "#fff", fontWeight: 700, fontSize: "0.8rem",
               cursor: "pointer", fontFamily: "'Outfit',sans-serif"
             }}>
               {user ? user.name.split(" ")[0] : "Sign In"}
@@ -327,12 +345,12 @@ Edge/Firefox:
         </div>
         {!storePage && (
           <div style={{ position: "relative" }}>
-            <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)" }}>🔍</span>
+            <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)" }}>🔍</span>
             <input value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search clothes, phones, food..."
+              placeholder="Search items..."
               style={{
-                width: "100%", background: "#fff", border: "2px solid transparent", borderRadius: 12,
-                padding: "10px 14px 10px 38px", fontSize: "0.88rem",
+                width: "100%", background: "#fff", border: "none", borderRadius: 14,
+                padding: "12px 16px 12px 42px", fontSize: "0.9rem",
                 fontFamily: "'Plus Jakarta Sans',sans-serif", color: "#1A1A1A", outline: "none"
               }} />
           </div>
@@ -353,61 +371,20 @@ Edge/Firefox:
           <BannerCarousel />
           <div style={{ background: "var(--card)", marginTop: 8, paddingTop: 10, borderBottom: "1px solid var(--border)" }}>
             <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "0 12px 10px" }}>
-              {/* Near Me button */}
-              <button onClick={handleNearMe} style={{
-                background: nearMe ? "#1D9E75" : "var(--bg)", border: "none", borderRadius: 99,
-                padding: "7px 14px", display: "flex", alignItems: "center", gap: 5,
-                fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.77rem",
-                color: nearMe ? "#fff" : "var(--sub)", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
-                boxShadow: nearMe ? "0 3px 12px #1D9E7555" : "none", transition: "all 0.18s"
-              }}>
-                <span style={{ fontSize: "0.88rem" }}>{locationLoading ? "⏳" : "📍"}</span>
-                {locationLoading ? "Getting location..." : nearMe ? "Near Me ✓" : "Near Me"}
-              </button>
               {CATS.map(c => (
                 <button key={c.id} onClick={() => setCat(c.id)} style={{
                   background: cat === c.id ? c.color : "var(--bg)", border: "none", borderRadius: 99,
-                  padding: "7px 14px", display: "flex", alignItems: "center", gap: 5,
-                  fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.77rem",
+                  padding: "8px 16px", display: "flex", alignItems: "center", gap: 6,
+                  fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.8rem",
                   color: cat === c.id ? "#fff" : "var(--sub)", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
                   boxShadow: cat === c.id ? `0 3px 12px ${c.color}55` : "none", transition: "all 0.18s"
                 }}>
-                  <span style={{ fontSize: "0.88rem" }}>{c.emoji}</span>{c.label}
+                  <span style={{ fontSize: "0.9rem" }}>{c.emoji}</span>{c.label}
                 </button>
               ))}
             </div>
           </div>
-          <div style={{ padding: "14px 10px 4px" }}>
-            {/* My Shops quick access */}
-            {(() => {
-              const saved = getVisitedStores();
-              if (saved.length === 0) return null;
-              return (
-                  <div style={{ marginBottom: 16 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, padding: "0 2px" }}>
-                      <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "0.9rem", color: "var(--txt)" }}>🏪 My Shops</div>
-                      <button onClick={() => setNavTab("myshops")} style={{ background: "none", border: "none", color: "#F97316", fontSize: "0.72rem", fontWeight: 700, cursor: "pointer" }}>See all →</button>
-                    </div>
-                    <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 4 }}>
-                      {saved.slice(0, 6).map(store => (
-                        <div key={store.id} onClick={() => viewStore(store.id, store.name)} style={{
-                          flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 5, cursor: "pointer"
-                        }}>
-                          <div style={{
-                            width: 52, height: 52, borderRadius: "50%",
-                            background: "linear-gradient(135deg,#F97316,#FBBF24)",
-                            display: "flex", alignItems: "center", justifyContent: "center",
-                            color: "#fff", fontWeight: 900, fontFamily: "'Outfit',sans-serif", fontSize: "1.3rem",
-                            border: "2.5px solid var(--border)"
-                          }}>{(store.name || "S")[0].toUpperCase()}</div>
-                          <div style={{ fontSize: "0.62rem", color: "var(--sub)", maxWidth: 54, textAlign: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{store.name?.split(" ")[0]}</div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-            })()}
-
+          <div style={{ padding: "16px 12px 4px" }}>
             {/* ERROR */}
             {error && !loading && (
               <div style={{ textAlign: "center", padding: "40px 20px", color: "var(--sub)" }}>
@@ -663,61 +640,39 @@ Edge/Firefox:
 
       {/* ACCOUNT */}
       {!storePage && navTab === "account" && (
-        <div style={{ padding: 14 }} className="fu">
+        <div style={{ padding: 16 }} className="fu">
           {user ? (
             <div>
               <div style={{
-                background: "linear-gradient(135deg,#F97316,#FBBF24)", borderRadius: 18,
-                padding: "22px 18px", marginBottom: 14, display: "flex", alignItems: "center", gap: 14
+                background: "linear-gradient(135deg,#F97316,#FBBF24)", borderRadius: 20,
+                padding: "24px 20px", marginBottom: 16, display: "flex", alignItems: "center", gap: 16
               }}>
                 <div style={{
-                  width: 54, height: 54, borderRadius: "50%", background: "rgba(255,255,255,0.25)",
+                  width: 60, height: 60, borderRadius: "50%", background: "rgba(255,255,255,0.25)",
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  color: "#fff", fontWeight: 900, fontFamily: "'Outfit',sans-serif", fontSize: "1.4rem",
+                  color: "#fff", fontWeight: 900, fontFamily: "'Outfit',sans-serif", fontSize: "1.5rem",
                   border: "3px solid rgba(255,255,255,0.4)"
                 }}>{user.name[0]}</div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#fff", fontSize: "1.05rem" }}>{user.name}</div>
-                  <div style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.8rem" }}>{user.email}</div>
-                  <div style={{ marginTop: 6, background: "rgba(255,255,255,0.2)", display: "inline-block", borderRadius: 99, padding: "2px 10px", fontSize: "0.7rem", color: "#fff", fontWeight: 700 }}>🏪 ShopmTaani Seller</div>
+                  <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#fff", fontSize: "1.1rem" }}>{user.name}</div>
+                  <div style={{ color: "rgba(255,255,255,0.8)", fontSize: "0.85rem" }}>{user.email}</div>
                 </div>
-                <button onClick={handleShareMyStore} style={{
+                <button onClick={handleEditProfile} style={{
                   background: "rgba(255,255,255,0.2)", border: "none", borderRadius: 12,
-                  padding: "9px 12px", color: "#fff", cursor: "pointer",
-                  fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.72rem",
-                  display: "flex", flexDirection: "column", alignItems: "center", gap: 3, flexShrink: 0
-                }}>
-                  <span style={{ fontSize: "1.2rem" }}>🔗</span>
-                  <span>Share Store</span>
-                </button>
+                  padding: "10px 14px", color: "#fff", cursor: "pointer",
+                  fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.8rem"
+                }}>✏️ Edit</button>
               </div>
 
-              <div style={{ display: "flex", background: "var(--bg)", borderRadius: 12, padding: 3, marginBottom: 14 }}>
+              <div style={{ display: "flex", background: "var(--bg)", borderRadius: 12, padding: 4, marginBottom: 16 }}>
                 {[["overview", "👤 Account"], ["seller", "🏪 My Store"]].map(([t, l]) => (
                   <button key={t} onClick={() => setAccountTab(t)} style={{
                     flex: 1, background: accountTab === t ? "var(--card)" : "transparent", border: "none",
-                    borderRadius: 9, padding: "9px", fontFamily: "'Outfit',sans-serif", fontWeight: 700,
-                    fontSize: "0.82rem", color: accountTab === t ? "var(--txt)" : "var(--sub)", cursor: "pointer",
-                    boxShadow: accountTab === t ? "0 1px 6px rgba(0,0,0,0.09)" : "none", transition: "all 0.15s"
+                    borderRadius: 8, padding: "10px", fontFamily: "'Outfit',sans-serif", fontWeight: 700,
+                    fontSize: "0.85rem", color: accountTab === t ? "var(--txt)" : "var(--sub)", cursor: "pointer",
+                    boxShadow: accountTab === t ? "0 1px 6px rgba(0,0,0,0.08)" : "none", transition: "all 0.15s"
                   }}>{l}</button>
                 ))}
-              </div>
-
-              {/* Share Store Banner */}
-              <div onClick={handleShareMyStore} style={{
-                background: "linear-gradient(135deg,#1A1A2E,#0F3460)", borderRadius: 14,
-                padding: "14px 16px", marginBottom: 16, display: "flex", alignItems: "center",
-                gap: 12, cursor: "pointer", border: "1px solid rgba(99,102,241,0.3)"
-              }}>
-                <div style={{
-                  width: 40, height: 40, borderRadius: "50%", background: "rgba(99,102,241,0.25)",
-                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.3rem", flexShrink: 0
-                }}>🔗</div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "#fff", fontSize: "0.88rem" }}>Share Your Store</div>
-                  <div style={{ fontSize: "0.72rem", color: "rgba(255,255,255,0.5)", marginTop: 2 }}>Send your store link to customers</div>
-                </div>
-                <span style={{ color: "rgba(255,255,255,0.4)", fontSize: "1.1rem" }}>›</span>
               </div>
 
               {accountTab === "overview" && (
@@ -725,22 +680,19 @@ Edge/Firefox:
                   {[
                     ["❤️", "Wishlist", `${wishlist.length} saved`],
                     ["🛍️", "My Cart", `${cart.length} items`],
-                    ["🌙", "Dark Mode", dark ? "ON" : "OFF"],
-                    ["📱", "Install App", installPrompt ? "Ready to install" : "Manual install"],
                   ].map(([e, l, s], i) => (
                     <div key={l} onClick={() => {
                       if (l === "Wishlist") setNavTab("wishlist");
-                      else if (l === "Dark Mode") setDark(d => !d);
-                      else if (l === "Install App") setShowInstall(true);
+                      else if (l === "My Cart") setShowCart(true);
                     }} style={{
-                      background: "var(--card)", borderRadius: 14, padding: "15px 16px", marginBottom: 8,
-                      display: "flex", alignItems: "center", gap: 12, cursor: "pointer",
+                      background: "var(--card)", borderRadius: 14, padding: "16px", marginBottom: 10,
+                      display: "flex", alignItems: "center", gap: 14, cursor: "pointer",
                       border: "1px solid var(--border)", animation: `fadeUp 0.3s ${i * 0.06}s both`
                     }}>
-                      <span style={{ fontSize: "1.3rem", width: 36, textAlign: "center" }}>{e}</span>
+                      <span style={{ fontSize: "1.4rem", width: 40, textAlign: "center" }}>{e}</span>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--txt)" }}>{l}</div>
-                        <div style={{ fontSize: "0.75rem", color: "var(--sub)", marginTop: 2 }}>{s}</div>
+                        <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--txt)" }}>{l}</div>
+                        <div style={{ fontSize: "0.78rem", color: "var(--sub)", marginTop: 2 }}>{s}</div>
                       </div>
                       <span style={{ color: "var(--sub)" }}>›</span>
                     </div>
@@ -748,8 +700,8 @@ Edge/Firefox:
                   <button onClick={async () => { await api.auth.logout(); setUser(null); showToast("Signed out", "info"); }}
                     style={{
                       width: "100%", background: "#FFF0ED", color: "#F97316", border: "none",
-                      borderRadius: 14, padding: 13, fontFamily: "'Outfit',sans-serif", fontWeight: 800,
-                      cursor: "pointer", marginTop: 6
+                      borderRadius: 14, padding: 14, fontFamily: "'Outfit',sans-serif", fontWeight: 800,
+                      cursor: "pointer", marginTop: 8
                     }}>Sign Out</button>
                 </div>
               )}
@@ -841,6 +793,94 @@ Edge/Firefox:
       {showPost && (
         <PostSheet onClose={() => { setShowPost(false); setEditItem(null); }}
           onPost={handlePost} user={user} toast={showToast} editItem={editItem} />
+      )}
+      {editProfile && (
+        <div style={{
+          position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1000,
+          display: "flex", alignItems: "flex-end", justifyContent: "center"
+        }}>
+          <div style={{
+            background: "var(--card)", width: "100%", maxWidth: 480,
+            borderRadius: 20, padding: "24px 20px", maxHeight: "90vh", overflowY: "auto",
+            animation: "slideUp 0.3s ease"
+          }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+              <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.2rem", color: "var(--txt)" }}>
+                Edit Profile
+              </div>
+              <button onClick={() => setEditProfile(false)} style={{ background: "none", border: "none", fontSize: "1.5rem", cursor: "pointer" }}>✕</button>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div>
+                <label style={{ display: "block", fontWeight: 700, fontSize: "0.85rem", color: "var(--txt)", marginBottom: 6 }}>Name</label>
+                <input
+                  value={profileForm.name}
+                  onChange={e => setProfileForm(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="Your name"
+                  style={{
+                    width: "100%", background: "var(--bg)", border: "1px solid var(--border)",
+                    borderRadius: 12, padding: "12px 14px", fontSize: "0.9rem",
+                    fontFamily: "'Plus Jakarta Sans',sans-serif", color: "var(--txt)", outline: "none"
+                  }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontWeight: 700, fontSize: "0.85rem", color: "var(--txt)", marginBottom: 6 }}>Email</label>
+                <input
+                  value={profileForm.email}
+                  disabled
+                  style={{
+                    width: "100%", background: "var(--bg)", border: "1px solid var(--border)",
+                    borderRadius: 12, padding: "12px 14px", fontSize: "0.9rem",
+                    fontFamily: "'Plus Jakarta Sans',sans-serif", color: "var(--sub)", outline: "none",
+                    opacity: 0.6
+                  }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontWeight: 700, fontSize: "0.85rem", color: "var(--txt)", marginBottom: 6 }}>Phone</label>
+                <input
+                  value={profileForm.phone}
+                  onChange={e => setProfileForm(prev => ({ ...prev, phone: e.target.value }))}
+                  placeholder="Your phone number"
+                  style={{
+                    width: "100%", background: "var(--bg)", border: "1px solid var(--border)",
+                    borderRadius: 12, padding: "12px 14px", fontSize: "0.9rem",
+                    fontFamily: "'Plus Jakarta Sans',sans-serif", color: "var(--txt)", outline: "none"
+                  }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontWeight: 700, fontSize: "0.85rem", color: "var(--txt)", marginBottom: 6 }}>Store Name</label>
+                <input
+                  value={profileForm.storeName}
+                  onChange={e => setProfileForm(prev => ({ ...prev, storeName: e.target.value }))}
+                  placeholder="Your store name"
+                  style={{
+                    width: "100%", background: "var(--bg)", border: "1px solid var(--border)",
+                    borderRadius: 12, padding: "12px 14px", fontSize: "0.9rem",
+                    fontFamily: "'Plus Jakarta Sans',sans-serif", color: "var(--txt)", outline: "none"
+                  }}
+                />
+              </div>
+
+              <button
+                onClick={handleSaveProfile}
+                style={{
+                  background: "linear-gradient(135deg,#F97316,#FB923C)", color: "#fff", border: "none",
+                  borderRadius: 14, padding: "14px", fontFamily: "'Outfit',sans-serif", fontWeight: 800,
+                  fontSize: "0.95rem", cursor: "pointer", marginTop: 8
+                }}
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       {toast && <Toast msg={toast.msg} type={toast.type} />}
       {showInstall && <InstallPrompt onInstall={handleInstall} onDismiss={() => setShowInstall(false)} hasNativeInstall={!!installPrompt} />}
