@@ -5,6 +5,7 @@ import { CATS, CC } from "./lib/constants.js";
 import { fmt } from "./lib/format.js";
 import { getEmoji } from "./lib/emoji.js";
 import { getStoreIdFromURL, setStoreURL, getShareableStoreLink } from "./lib/storeUrl.js";
+import { safeLocalStorage, getOutOfStock, setOutOfStock, getViews, setViews, getVisitedStores, setVisitedStores } from "./lib/storage.js";
 import { QRModal } from "./components/ui/QRModal.jsx";
 import { Splash } from "./components/ui/Splash.jsx";
 import { SkeletonCard } from "./components/ui/SkeletonCard.jsx";
@@ -46,10 +47,8 @@ function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
       .then(data => { setListings(data); setLoading(false); })
       .catch(() => setLoading(false));
     // Load saved out-of-stock state
-    try {
-      const saved = JSON.parse(localStorage.getItem(`oos_${user.id}`) || "{}");
-      setOutOfStock(saved);
-    } catch {}
+    const saved = getOutOfStock(user.id);
+    setOutOfStock(saved);
   }, [user]);
 
   const handleDelete = async (item) => {
@@ -67,7 +66,7 @@ function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
   const toggleStock = (id) => {
     setOutOfStock(prev => {
       const updated = { ...prev, [id]: !prev[id] };
-      try { localStorage.setItem(`oos_${user.id}`, JSON.stringify(updated)); } catch {}
+      setOutOfStock(user.id, updated);
       toast(updated[id] ? "Marked as out of stock" : "Marked as available ✅", "info");
       return updated;
     });
@@ -79,18 +78,14 @@ function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
 
   // Get total views from localStorage
   const totalViews = (() => {
-    try {
-      const views = JSON.parse(localStorage.getItem(`sm_views_${user?.id}`) || "{}");
-      return Object.values(views).reduce((a, b) => a + b, 0);
-    } catch { return 0; }
+    const views = getViews(user?.id);
+    return Object.values(views).reduce((a, b) => a + b, 0);
   })();
 
   // Get unique customer count (visited stores)
   const myShopsCount = (() => {
-    try {
-      const all = JSON.parse(localStorage.getItem("sm_visited_stores") || "[]");
-      return all.filter(s => s.id === user?.id).length;
-    } catch { return 0; }
+    const all = getVisitedStores();
+    return all.filter(s => s.id === user?.id).length;
   })();
 
   const stats = [
@@ -183,7 +178,7 @@ function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore }) {
                       <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "#F97316", fontSize: "0.82rem", marginTop: 2 }}>{fmt(item.price)}</div>
                       <div style={{ fontSize: "0.68rem", color: "var(--sub)", marginTop: 2, display: "flex", gap: 8 }}>
                         <span>📍 {item.location || "Campus"}</span>
-                        <span>👁️ {(() => { try { const v = JSON.parse(localStorage.getItem(`sm_views_${user?.id}`) || "{}"); return v[item.id] || 0; } catch { return 0; } })()} views</span>
+                        <span>👁️ {(getViews(user?.id)[item.id] || 0)} views</span>
                       </div>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 5, flexShrink: 0 }}>
@@ -227,15 +222,12 @@ function StorePage({ sellerId, sellerName, onBack, onViewItem, onWish, wishlist,
   // Save to visited stores on mount
   useEffect(() => {
     if (!sellerId || !sellerName) return;
-    try {
-      const key = "sm_visited_stores";
-      const saved = JSON.parse(localStorage.getItem(key) || "[]");
-      const exists = saved.find(s => s.id === sellerId);
-      if (!exists) {
-        const updated = [{ id: sellerId, name: sellerName, visitedAt: Date.now() }, ...saved].slice(0, 20);
-        localStorage.setItem(key, JSON.stringify(updated));
-      }
-    } catch {}
+    const saved = getVisitedStores();
+    const exists = saved.find(s => s.id === sellerId);
+    if (!exists) {
+      const updated = [{ id: sellerId, name: sellerName, visitedAt: Date.now() }, ...saved].slice(0, 20);
+      setVisitedStores(updated);
+    }
   }, [sellerId, sellerName]);
 
   useEffect(() => {
@@ -474,16 +466,14 @@ function MyShops({ onVisitStore }) {
   const [stores, setStores] = useState([]);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("sm_visited_stores") || "[]");
-      setStores(saved);
-    } catch {}
+    const saved = getVisitedStores();
+    setStores(saved);
   }, []);
 
   const removeStore = (id) => {
     const updated = stores.filter(s => s.id !== id);
     setStores(updated);
-    localStorage.setItem("sm_visited_stores", JSON.stringify(updated));
+    setVisitedStores(updated);
   };
 
   if (stores.length === 0) return (
@@ -886,10 +876,9 @@ Edge/Firefox:
           <div style={{ padding: "14px 10px 4px" }}>
             {/* My Shops quick access */}
             {(() => {
-              try {
-                const saved = JSON.parse(localStorage.getItem("sm_visited_stores") || "[]");
-                if (saved.length === 0) return null;
-                return (
+              const saved = getVisitedStores();
+              if (saved.length === 0) return null;
+              return (
                   <div style={{ marginBottom: 16 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, padding: "0 2px" }}>
                       <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "0.9rem", color: "var(--txt)" }}>🏪 My Shops</div>
@@ -913,7 +902,6 @@ Edge/Firefox:
                     </div>
                   </div>
                 );
-              } catch { return null; }
             })()}
 
             {/* ERROR */}
