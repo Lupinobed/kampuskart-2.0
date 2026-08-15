@@ -4,18 +4,11 @@ import { fmt } from "../../lib/format.js";
 import { getEmoji } from "../../lib/emoji.js";
 import { ExpandableDescription } from "./ExpandableDescription.jsx";
 
-export function ListingDetail({ item, onClose, onCart, onWish, wished, onViewStore, onReport }) {
+export function ListingDetail({ item, onClose, onWish, wished, onViewStore, onReport }) {
   const emoji = getEmoji(item);
   const color = CC[item.category] || "#F97316";
-  const [added, setAdded] = useState(false);
   const [shared, setShared] = useState(false);
   const [reported, setReported] = useState(false);
-
-  const handleCart = () => {
-    onCart(item);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
-  };
 
   const handleShareItem = () => {
     const text = "Check out " + item.title + " for " + fmt(item.price) + " on ShopmTaani!";
@@ -265,25 +258,6 @@ export function ListingDetail({ item, onClose, onCart, onWish, wished, onViewSto
                 💬 WhatsApp
               </a>
             )}
-            <button
-              onClick={handleCart}
-              style={{
-                flex: 1,
-                background: added ? "#22C55E" : "linear-gradient(135deg,#F97316,#FB923C)",
-                color: "#fff",
-                border: "none",
-                borderRadius: 14,
-                padding: "14px",
-                fontFamily: "'Outfit',sans-serif",
-                fontWeight: 800,
-                fontSize: "0.9rem",
-                cursor: "pointer",
-                transition: "background 0.25s",
-                boxShadow: "0 4px 14px rgba(249,115,22,0.3)",
-              }}
-            >
-              {added ? "✓ Added!" : "🛍️ Add to Cart"}
-            </button>
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button

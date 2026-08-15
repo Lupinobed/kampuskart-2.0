@@ -14,7 +14,6 @@ import { InstallBanner } from "./components/ui/InstallBanner.jsx";
 import { InstallPrompt } from "./components/ui/InstallPrompt.jsx";
 import { ProductCard } from "./components/home/ProductCard.jsx";
 import { AuthSheet } from "./components/auth/AuthSheet.jsx";
-import { CartSheet } from "./components/cart/CartSheet.jsx";
 import { ExpandableDescription } from "./components/listing/ExpandableDescription.jsx";
 import { ImageUploader } from "./components/listing/ImageUploader.jsx";
 import { ListingDetail } from "./components/listing/ListingDetail.jsx";
@@ -40,9 +39,7 @@ export default function ShopmTaani() {
   const [search, setSearch] = useState("");
   const [navTab, setNavTab] = useState("home");
   const [selected, setSelected] = useState(null);
-  const [cart, setCart] = useState([]);
   const [wishlist, setWishlist] = useState([]);
-  const [showCart, setShowCart] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
   const [showPost, setShowPost] = useState(false);
   const [editItem, setEditItem] = useState(null);
@@ -64,12 +61,11 @@ export default function ShopmTaani() {
       if (selected) { setSelected(null); return; }
       if (storePage) { setStorePage(null); return; }
       if (showPost) { setShowPost(false); return; }
-      if (showCart) { setShowCart(false); return; }
       if (showAuth) { setShowAuth(false); return; }
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, [selected, storePage, showPost, showCart, showAuth]);
+  }, [selected, storePage, showPost, showAuth]);
   const [userLocation, setUserLocation] = useState(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const rootRef = useRef();
@@ -199,8 +195,6 @@ Edge/Firefox:
     setWishlist(w => has ? w.filter(i => i.id !== item.id) : [...w, item]);
     showToast(has ? "Removed from wishlist" : "Saved ❤️", "success");
   };
-  const addCart = item => { setCart(c => [...c, item]); showToast("Added to cart!", "cart"); };
-  const removeCart = idx => setCart(c => c.filter((_, i) => i !== idx));
 
   const viewStore = (sellerId, sellerName) => {
     setStorePage({ id: sellerId, name: sellerName || "Seller" });
@@ -322,14 +316,6 @@ Edge/Firefox:
             )}
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <button onClick={() => setShowCart(true)} style={{ background: "none", border: "none", cursor: "pointer", position: "relative", color: "#fff", fontSize: "1.4rem" }}>
-              🛍️
-              {cart.length > 0 && <span style={{
-                position: "absolute", top: -4, right: -4, background: "#1A1A2E",
-                color: "#fff", borderRadius: 99, fontSize: "0.65rem", fontWeight: 800,
-                padding: "2px 6px", minWidth: 18, textAlign: "center"
-              }}>{cart.length}</span>}
-            </button>
             <button onClick={() => user ? setNavTab("account") : setShowAuth(true)} style={{
               background: "rgba(255,255,255,0.2)", border: "none", borderRadius: 99,
               padding: "8px 14px", color: "#fff", fontWeight: 700, fontSize: "0.8rem",
@@ -672,13 +658,28 @@ Edge/Firefox:
 
               {accountTab === "overview" && (
                 <div>
+                  {/* Share Store Banner */}
+                  <div onClick={handleShareMyStore} style={{
+                    background: "linear-gradient(135deg,#1A1A2E,#0F3460)", borderRadius: 16,
+                    padding: "18px 16px", marginBottom: 16, display: "flex", alignItems: "center",
+                    gap: 14, cursor: "pointer", border: "1px solid rgba(99,102,241,0.3)"
+                  }}>
+                    <div style={{
+                      width: 48, height: 48, borderRadius: "50%", background: "rgba(99,102,241,0.25)",
+                      display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem", flexShrink: 0
+                    }}>🔗</div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "#fff", fontSize: "0.95rem" }}>Share Your Store</div>
+                      <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.6)", marginTop: 3 }}>Send your store link to customers</div>
+                    </div>
+                    <span style={{ color: "rgba(255,255,255,0.5)", fontSize: "1.2rem" }}>→</span>
+                  </div>
+
                   {[
                     ["❤️", "Wishlist", `${wishlist.length} saved`],
-                    ["🛍️", "My Cart", `${cart.length} items`],
                   ].map(([e, l, s], i) => (
                     <div key={l} onClick={() => {
                       if (l === "Wishlist") setNavTab("wishlist");
-                      else if (l === "My Cart") setShowCart(true);
                     }} style={{
                       background: "var(--card)", borderRadius: 14, padding: "16px", marginBottom: 10,
                       display: "flex", alignItems: "center", gap: 14, cursor: "pointer",
@@ -739,7 +740,7 @@ Edge/Firefox:
             { id: "account", emoji: "👤", label: "Account" },
           ].map(t => (
             <button key={t.id}
-              onClick={() => t.id === "sell" ? setShowPost(true) : t.id === "search" ? setNavTab("home") : setNavTab(t.id === "wishlist" && user ? "myshops" : t.id)}
+              onClick={() => t.id === "sell" ? setShowPost(true) : setNavTab(t.id)}
               style={{
                 flex: 1, background: "none", border: "none",
                 padding: t.special ? "0" : "8px 0 10px",
@@ -779,11 +780,10 @@ Edge/Firefox:
       {/* MODALS */}
       {selected && (
         <ListingDetail item={selected} onClose={() => setSelected(null)}
-          onCart={addCart} onWish={toggleWish}
+          onWish={toggleWish}
           wished={!!wishlist.find(w => w.id === selected.id)}
           onViewStore={viewStore} />
       )}
-      {showCart && <CartSheet items={cart} onClose={() => setShowCart(false)} onRemove={removeCart} />}
       {showAuth && <AuthSheet onClose={() => setShowAuth(false)} onAuth={u => { setUser(u); setShowAuth(false); }} toast={showToast} />}
       {showPost && (
         <PostSheet onClose={() => { setShowPost(false); setEditItem(null); }}
