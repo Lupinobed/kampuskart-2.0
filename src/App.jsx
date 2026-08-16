@@ -301,7 +301,7 @@ Edge/Firefox:
       )}
 
       {/* TOP BAR */}
-      <div style={{ background: "#F97316", padding: "12px 16px 14px", position: "sticky", top: 0, zIndex: 200 }}>
+      <div style={{ background: "#1a2744", padding: "12px 16px 14px", position: "sticky", top: 0, zIndex: 200 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
           <div style={{
             fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "1.4rem",
@@ -372,7 +372,7 @@ Edge/Firefox:
                 <div style={{ fontSize: "3rem", marginBottom: 10 }}>⚠️</div>
                 <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 700, color: "var(--txt)", marginBottom: 8 }}>{error}</div>
                 <button onClick={fetchListings} style={{
-                  background: "#F97316", color: "#fff", border: "none", borderRadius: 12,
+                  background: "#60a5fa", color: "#fff", border: "none", borderRadius: 12,
                   padding: "10px 22px", cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontWeight: 700
                 }}>Try Again</button>
               </div>
@@ -399,7 +399,7 @@ Edge/Firefox:
                 <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "var(--txt)", marginBottom: 6 }}>No listings yet</div>
                 <div style={{ fontSize: "0.82rem", marginBottom: 16 }}>Be the first to post something!</div>
                 <button onClick={() => setShowPost(true)} style={{
-                  background: "linear-gradient(135deg,#F97316,#FB923C)", color: "#fff", border: "none",
+                  background: "linear-gradient(135deg,#60a5fa,#3b82f6)", color: "#fff", border: "none",
                   borderRadius: 12, padding: "11px 24px", cursor: "pointer",
                   fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.88rem"
                 }}>Post First Listing 🚀</button>
@@ -496,7 +496,7 @@ Edge/Firefox:
                   <div style={{ marginBottom: 24 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, padding: "0 2px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                        <div style={{ width: 28, height: 28, borderRadius: 8, background: "#F9731622", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.9rem" }}>🔥</div>
+                        <div style={{ width: 28, height: 28, borderRadius: 8, background: "#60a5fa22", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.9rem" }}>🔥</div>
                         <span style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, fontSize: "0.92rem", color: "var(--txt)" }}>Latest Drops</span>
                       </div>
                     </div>
@@ -625,7 +625,7 @@ Edge/Firefox:
           {user ? (
             <div>
               <div style={{
-                background: "linear-gradient(135deg,#F97316,#FBBF24)", borderRadius: 20,
+                background: "linear-gradient(135deg,#1a2744,#2d3f5f)", borderRadius: 20,
                 padding: "24px 20px", marginBottom: 16, display: "flex", alignItems: "center", gap: 16
               }}>
                 <div style={{
@@ -695,7 +695,7 @@ Edge/Firefox:
                   ))}
                   <button onClick={async () => { await api.auth.logout(); setUser(null); showToast("Signed out", "info"); }}
                     style={{
-                      width: "100%", background: "#FFF0ED", color: "#F97316", border: "none",
+                      width: "100%", background: "#2d3f5f", color: "#fff", border: "none",
                       borderRadius: 14, padding: 14, fontFamily: "'Outfit',sans-serif", fontWeight: 800,
                       cursor: "pointer", marginTop: 8
                     }}>Sign Out</button>
@@ -749,9 +749,9 @@ Edge/Firefox:
               }}>
               {t.special ? (
                 <div style={{
-                  width: 50, height: 50, background: "linear-gradient(135deg,#F97316,#FB923C)",
+                  width: 50, height: 50, background: "linear-gradient(135deg,#60a5fa,#3b82f6)",
                   borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: "1.4rem", boxShadow: "0 5px 18px rgba(249,115,22,0.45)",
+                  fontSize: "1.4rem", boxShadow: "0 5px 18px rgba(96,165,250,0.45)",
                   marginTop: -20, border: "3px solid var(--card)"
                 }}>➕</div>
               ) : (
@@ -770,7 +770,7 @@ Edge/Firefox:
               <span style={{
                 fontSize: "0.62rem", fontWeight: 700, transition: "color 0.18s",
                 fontFamily: "'Outfit',sans-serif",
-                color: navTab === t.id && !t.special ? "#F97316" : "var(--sub)"
+                color: navTab === t.id && !t.special ? "#60a5fa" : "var(--sub)"
               }}>{t.label}</span>
             </button>
           ))}
@@ -852,7 +852,7 @@ Edge/Firefox:
               <button
                 onClick={handleSaveProfile}
                 style={{
-                  background: "linear-gradient(135deg,#F97316,#FB923C)", color: "#fff", border: "none",
+                  background: "linear-gradient(135deg,#60a5fa,#3b82f6)", color: "#fff", border: "none",
                   borderRadius: 14, padding: "14px", fontFamily: "'Outfit',sans-serif", fontWeight: 800,
                   fontSize: "0.95rem", cursor: "pointer", marginTop: 8
                 }}
