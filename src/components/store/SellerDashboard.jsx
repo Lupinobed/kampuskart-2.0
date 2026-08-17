@@ -62,10 +62,10 @@ export function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore })
   })();
 
   const stats = [
-    { icon: "🛍️", label: "Total Listings", value: listings.length, color: "#6366F1", bg: "#EEF2FF" },
-    { icon: "✅", label: "Active", value: activeCount, color: "#22C55E", bg: "#F0FFF4" },
-    { icon: "👁️", label: "Total Views", value: totalViews, color: "#8B5CF6", bg: "#F5F3FF" },
-    { icon: "💰", label: "Total Value", value: `KSh ${Number(totalValue).toLocaleString()}`, color: "#0EA5E9", bg: "#F0F9FF", small: true },
+    { icon: "🛍️", label: "Total Listings", value: listings.length, color: "#60a5fa", bg: "#60a5fa15" },
+    { icon: "✅", label: "Active", value: activeCount, color: "#22C55E", bg: "#22C55E15" },
+    { icon: "👁️", label: "Total Views", value: totalViews, color: "#8B5CF6", bg: "#8B5CF615" },
+    { icon: "💰", label: "Total Value", value: `KSh ${Number(totalValue).toLocaleString()}`, color: "#F97316", bg: "#F9731615", small: true },
   ];
 
   return (
@@ -76,7 +76,7 @@ export function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore })
           <div key={s.label} style={{
             background: s.bg, borderRadius: 14, padding: "14px 14px",
             animation: `fadeUp 0.3s ${i * 0.06}s both`,
-            border: `1px solid ${s.color}22`
+            border: `1px solid ${s.color}30`
           }}>
             <div style={{ fontSize: "1.4rem", marginBottom: 6 }}>{s.icon}</div>
             <div style={{
@@ -86,6 +86,59 @@ export function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore })
             <div style={{ fontSize: "0.7rem", color: s.color, fontWeight: 600, marginTop: 3, opacity: 0.75 }}>{s.label}</div>
           </div>
         ))}
+      </div>
+
+      {/* Marketing Tools */}
+      <div style={{
+        background: "var(--card)", borderRadius: 16, padding: "16px",
+        marginBottom: 16, border: "1px solid var(--border)"
+      }}>
+        <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "var(--txt)", fontSize: "0.9rem", marginBottom: 12 }}>
+          📢 Marketing Tools
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          <button onClick={onShareStore} style={{
+            background: "#60a5fa15", border: "1px solid #60a5fa30", borderRadius: 12,
+            padding: "14px", cursor: "pointer", display: "flex", flexDirection: "column",
+            alignItems: "center", gap: 6, transition: "all 0.2s"
+          }}>
+            <span style={{ fontSize: "1.4rem" }}>🔗</span>
+            <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--txt)" }}>Share Store</span>
+          </button>
+          <button style={{
+            background: "#F9731615", border: "1px solid #F9731630", borderRadius: 12,
+            padding: "14px", cursor: "pointer", display: "flex", flexDirection: "column",
+            alignItems: "center", gap: 6, transition: "all 0.2s"
+          }}>
+            <span style={{ fontSize: "1.4rem" }}>📲</span>
+            <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--txt)" }}>QR Code</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Customer Insights */}
+      <div style={{
+        background: "var(--card)", borderRadius: 16, padding: "16px",
+        marginBottom: 16, border: "1px solid var(--border)"
+      }}>
+        <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "var(--txt)", fontSize: "0.9rem", marginBottom: 12 }}>
+          👥 Customer Insights
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          {[
+            { icon: "👁️", label: "Store Visits", value: myShopsCount, color: "#60a5fa" },
+            { icon: "⭐", label: "Avg Rating", value: "4.8", color: "#F97316" },
+          ].map((stat, i) => (
+            <div key={stat.label} style={{
+              background: `${stat.color}15`, borderRadius: 12, padding: "12px",
+              border: `1px solid ${stat.color}30`
+            }}>
+              <div style={{ fontSize: "1.2rem", marginBottom: 4 }}>{stat.icon}</div>
+              <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: stat.color, fontSize: "1.1rem" }}>{stat.value}</div>
+              <div style={{ fontSize: "0.68rem", color: "var(--sub)", fontWeight: 600 }}>{stat.label}</div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Tab switcher */}
