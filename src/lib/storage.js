@@ -51,3 +51,5 @@ export const getViews = (userId) => safeLocalStorage.getItem(`sm_views_${userId}
 export const setViews = (userId, views) => safeLocalStorage.setItem(`sm_views_${userId}`, views);
 export const getOutOfStock = (userId) => safeLocalStorage.getItem(`oos_${userId}`, {});
 export const setOutOfStock = (userId, oos) => safeLocalStorage.setItem(`oos_${userId}`, oos);
+export const getWhatsAppClicks = (userId) => safeLocalStorage.getItem(`sm_whatsapp_clicks_${userId}`, {});
+export const setWhatsAppClicks = (userId, clicks) => safeLocalStorage.setItem(`sm_whatsapp_clicks_${userId}`, clicks);
