@@ -626,36 +626,19 @@ Edge/Firefox:
             <div>
               <div style={{
                 background: "linear-gradient(135deg,#1a2744,#2d3f5f)", borderRadius: 20,
-                padding: "24px 20px", marginBottom: 16, display: "flex", alignItems: "center", gap: 16,
-                position: "relative", overflow: "hidden"
+                padding: "24px 20px", marginBottom: 16, display: "flex", alignItems: "center", gap: 16
               }}>
-                <div style={{
-                  position: "absolute", top: -20, right: -20, width: 100, height: 100,
-                  background: "rgba(96,165,250,0.1)", borderRadius: "50%"
-                }}></div>
                 <div style={{
                   width: 64, height: 64, borderRadius: "50%", background: "rgba(255,255,255,0.25)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   color: "#fff", fontWeight: 900, fontFamily: "'Outfit',sans-serif", fontSize: "1.6rem",
-                  border: "3px solid rgba(255,255,255,0.4)", position: "relative"
+                  border: "3px solid rgba(255,255,255,0.4)"
                 }}>
                   {user.name[0]}
-                  <div style={{
-                    position: "absolute", bottom: -2, right: -2, width: 20, height: 20,
-                    background: "#60a5fa", borderRadius: "50%", border: "2px solid #1a2744",
-                    display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.7rem"
-                  }}>✓</div>
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#fff", fontSize: "1.15rem" }}>{user.name}</div>
-                    <div style={{
-                      background: "rgba(96,165,250,0.2)", color: "#60a5fa", borderRadius: 99,
-                      padding: "2px 8px", fontSize: "0.65rem", fontWeight: 700, border: "1px solid rgba(96,165,250,0.3)"
-                    }}>Verified</div>
-                  </div>
+                  <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#fff", fontSize: "1.15rem" }}>{user.name}</div>
                   <div style={{ color: "rgba(255,255,255,0.8)", fontSize: "0.85rem" }}>{user.email}</div>
-                  <div style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.75rem", marginTop: 2 }}>Campus Seller</div>
                 </div>
                 <button onClick={handleEditProfile} style={{
                   background: "rgba(255,255,255,0.2)", border: "none", borderRadius: 12,
@@ -664,125 +647,11 @@ Edge/Firefox:
                 }}>✏️ Edit</button>
               </div>
 
-              <div style={{ display: "flex", background: "var(--bg)", borderRadius: 12, padding: 4, marginBottom: 16 }}>
-                {[["overview", "👤 Account"], ["seller", "🏪 My Store"]].map(([t, l]) => (
-                  <button key={t} onClick={() => setAccountTab(t)} style={{
-                    flex: 1, background: accountTab === t ? "var(--card)" : "transparent", border: "none",
-                    borderRadius: 8, padding: "10px", fontFamily: "'Outfit',sans-serif", fontWeight: 700,
-                    fontSize: "0.85rem", color: accountTab === t ? "var(--txt)" : "var(--sub)", cursor: "pointer",
-                    boxShadow: accountTab === t ? "0 1px 6px rgba(0,0,0,0.08)" : "none", transition: "all 0.15s"
-                  }}>{l}</button>
-                ))}
-              </div>
-
-              {accountTab === "overview" && (
-                <div>
-                  {/* Store Analytics Preview */}
-                  <div style={{
-                    background: "var(--card)", borderRadius: 16, padding: "16px",
-                    marginBottom: 16, border: "1px solid var(--border)"
-                  }}>
-                    <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "var(--txt)", fontSize: "0.9rem", marginBottom: 12 }}>
-                      📊 Store Performance
-                    </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                      {[
-                        { icon: "👁️", label: "Views", value: (() => {
-                          const views = getViews(user?.id);
-                          return Object.values(views).reduce((a, b) => a + b, 0);
-                        })(), color: "#60a5fa" },
-                        { icon: "🛍️", label: "Listings", value: listings.filter(l => l.seller_id === user?.id).length, color: "#22C55E" },
-                      ].map((stat, i) => (
-                        <div key={stat.label} style={{
-                          background: `${stat.color}15`, borderRadius: 12, padding: "12px",
-                          border: `1px solid ${stat.color}30`
-                        }}>
-                          <div style={{ fontSize: "1.2rem", marginBottom: 4 }}>{stat.icon}</div>
-                          <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: stat.color, fontSize: "1.1rem" }}>{stat.value}</div>
-                          <div style={{ fontSize: "0.68rem", color: "var(--sub)", fontWeight: 600 }}>{stat.label}</div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Quick Actions */}
-                  <div style={{
-                    background: "var(--card)", borderRadius: 16, padding: "16px",
-                    marginBottom: 16, border: "1px solid var(--border)"
-                  }}>
-                    <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "var(--txt)", fontSize: "0.9rem", marginBottom: 12 }}>
-                      ⚡ Quick Actions
-                    </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                      <button onClick={handleShareMyStore} style={{
-                        background: "#60a5fa15", border: "1px solid #60a5fa30", borderRadius: 12,
-                        padding: "14px", cursor: "pointer", display: "flex", flexDirection: "column",
-                        alignItems: "center", gap: 6, transition: "all 0.2s"
-                      }}>
-                        <span style={{ fontSize: "1.4rem" }}>🔗</span>
-                        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--txt)" }}>Share Store</span>
-                      </button>
-                      <button onClick={() => setAccountTab("seller")} style={{
-                        background: "#22C55E15", border: "1px solid #22C55E30", borderRadius: 12,
-                        padding: "14px", cursor: "pointer", display: "flex", flexDirection: "column",
-                        alignItems: "center", gap: 6, transition: "all 0.2s"
-                      }}>
-                        <span style={{ fontSize: "1.4rem" }}>➕</span>
-                        <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--txt)" }}>Post Item</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Share Store Banner */}
-                  <div onClick={handleShareMyStore} style={{
-                    background: "linear-gradient(135deg,#1A1A2E,#0F3460)", borderRadius: 16,
-                    padding: "18px 16px", marginBottom: 16, display: "flex", alignItems: "center",
-                    gap: 14, cursor: "pointer", border: "1px solid rgba(99,102,241,0.3)"
-                  }}>
-                    <div style={{
-                      width: 48, height: 48, borderRadius: "50%", background: "rgba(99,102,241,0.25)",
-                      display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem", flexShrink: 0
-                    }}>🔗</div>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 800, color: "#fff", fontSize: "0.95rem" }}>Share Your Store</div>
-                      <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.6)", marginTop: 3 }}>Send your store link to customers</div>
-                    </div>
-                    <span style={{ color: "rgba(255,255,255,0.5)", fontSize: "1.2rem" }}>→</span>
-                  </div>
-
-                  {[
-                    ["❤️", "Wishlist", `${wishlist.length} saved`],
-                  ].map(([e, l, s], i) => (
-                    <div key={l} onClick={() => {
-                      if (l === "Wishlist") setNavTab("wishlist");
-                    }} style={{
-                      background: "var(--card)", borderRadius: 14, padding: "16px", marginBottom: 10,
-                      display: "flex", alignItems: "center", gap: 14, cursor: "pointer",
-                      border: "1px solid var(--border)", animation: `fadeUp 0.3s ${i * 0.06}s both`
-                    }}>
-                      <span style={{ fontSize: "1.4rem", width: 40, textAlign: "center" }}>{e}</span>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--txt)" }}>{l}</div>
-                        <div style={{ fontSize: "0.78rem", color: "var(--sub)", marginTop: 2 }}>{s}</div>
-                      </div>
-                      <span style={{ color: "var(--sub)" }}>›</span>
-                    </div>
-                  ))}
-                  <button onClick={async () => { await api.auth.logout(); setUser(null); showToast("Signed out", "info"); }}
-                    style={{
-                      width: "100%", background: "#2d3f5f", color: "#fff", border: "none",
-                      borderRadius: 14, padding: 14, fontFamily: "'Outfit',sans-serif", fontWeight: 800,
-                      cursor: "pointer", marginTop: 8
-                    }}>Sign Out</button>
-                </div>
-              )}
-
-              {accountTab === "seller" && (
-                <SellerDashboard user={user} toast={showToast}
-                  onEdit={item => { setEditItem(item); setShowPost(true); }}
-                  onDelete={handleDeleteFromMain}
-                  onShareStore={handleShareMyStore} />
-              )}
+              <SellerDashboard user={user} toast={showToast}
+                onEdit={item => { setEditItem(item); setShowPost(true); }}
+                onDelete={handleDeleteFromMain}
+                onShareStore={handleShareMyStore}
+                onSignOut={async () => { await api.auth.logout(); setUser(null); showToast("Signed out", "info"); }} />
             </div>
           ) : (
             <div style={{ textAlign: "center", padding: "60px 20px" }}>
