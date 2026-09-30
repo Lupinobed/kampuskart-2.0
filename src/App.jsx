@@ -623,36 +623,12 @@ Edge/Firefox:
       {!storePage && navTab === "account" && (
         <div style={{ padding: 16 }} className="fu">
           {user ? (
-            <div>
-              <div style={{
-                background: "linear-gradient(135deg,#1a2744,#2d3f5f)", borderRadius: 20,
-                padding: "24px 20px", marginBottom: 16, display: "flex", alignItems: "center", gap: 16
-              }}>
-                <div style={{
-                  width: 64, height: 64, borderRadius: "50%", background: "rgba(255,255,255,0.25)",
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  color: "#fff", fontWeight: 900, fontFamily: "'Outfit',sans-serif", fontSize: "1.6rem",
-                  border: "3px solid rgba(255,255,255,0.4)"
-                }}>
-                  {user.name[0]}
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 900, color: "#fff", fontSize: "1.15rem" }}>{user.name}</div>
-                  <div style={{ color: "rgba(255,255,255,0.8)", fontSize: "0.85rem" }}>{user.email}</div>
-                </div>
-                <button onClick={handleEditProfile} style={{
-                  background: "rgba(255,255,255,0.2)", border: "none", borderRadius: 12,
-                  padding: "10px 14px", color: "#fff", cursor: "pointer",
-                  fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: "0.8rem"
-                }}>✏️ Edit</button>
-              </div>
-
-              <SellerDashboard user={user} toast={showToast}
-                onEdit={item => { setEditItem(item); setShowPost(true); }}
-                onDelete={handleDeleteFromMain}
-                onShareStore={handleShareMyStore}
-                onSignOut={async () => { await api.auth.logout(); setUser(null); showToast("Signed out", "info"); }} />
-            </div>
+            <SellerDashboard user={user} toast={showToast}
+              onEdit={item => { setEditItem(item); setShowPost(true); }}
+              onDelete={handleDeleteFromMain}
+              onShareStore={handleShareMyStore}
+              onEditProfile={handleEditProfile}
+              onSignOut={async () => { await api.auth.logout(); setUser(null); showToast("Signed out", "info"); }} />
           ) : (
             <div style={{ textAlign: "center", padding: "60px 20px" }}>
               <div style={{ fontSize: "4rem", marginBottom: 12 }}>👤</div>
