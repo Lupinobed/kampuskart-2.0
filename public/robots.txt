@@ -1,0 +1,15 @@
+# robots.txt for ShopmTaani
+# Allow all crawlers to access the site
+
+User-agent: *
+Allow: /
+
+# Disallow specific paths if needed
+Disallow: /api/
+Disallow: /auth/
+
+# Sitemap location
+Sitemap: https://shoptaani.store/sitemap.xml
+
+# Crawl-delay (optional, adjust based on server capacity)
+# Crawl-delay: 1

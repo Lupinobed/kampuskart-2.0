@@ -1,14 +1,92 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CATS, CC } from "../../lib/constants.js";
 import { fmt } from "../../lib/format.js";
 import { getEmoji } from "../../lib/emoji.js";
 import { ExpandableDescription } from "./ExpandableDescription.jsx";
+import { addBreadcrumbSchema, removeBreadcrumbSchema } from "../../lib/seo.js";
+import { updateMetaTags, resetMetaTags } from "../../lib/meta.js";
 
 export function ListingDetail({ item, onClose, onWish, wished, onViewStore, onReport }) {
   const emoji = getEmoji(item);
   const color = CC[item.category] || "#F97316";
   const [shared, setShared] = useState(false);
   const [reported, setReported] = useState(false);
+
+  // Update meta tags for SEO
+  useEffect(() => {
+    const title = `${item.title} - ${fmt(item.price)} | ShopmTaani`;
+    const description = item.description
+      ? `${item.description.substring(0, 150)}...`
+      : `Buy ${item.title} for ${fmt(item.price)} on ShopmTaani. ${item.category} available from ${item.seller_name}.`;
+    const ogImage = item.image_url || `${window.location.origin}/favicon.svg`;
+    const ogUrl = `${window.location.origin}/item/${item.id}`;
+
+    updateMetaTags({ title, description, ogImage, ogUrl });
+
+    return () => {
+      resetMetaTags();
+    };
+  }, [item]);
+
+  // Add Product schema for SEO
+  useEffect(() => {
+    const existingSchema = document.getElementById('product-schema');
+    if (existingSchema) {
+      existingSchema.remove();
+    }
+
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": item.title,
+      "description": item.description || `Buy ${item.title} on ShopmTaani - ${item.category} for ${fmt(item.price)}`,
+      "image": item.image_url || `${window.location.origin}/favicon.svg`,
+      "category": item.category,
+      "offers": {
+        "@type": "Offer",
+        "price": item.price,
+        "priceCurrency": "KES",
+        "availability": "https://schema.org/InStock",
+        "seller": {
+          "@type": "Person",
+          "name": item.seller_name
+        },
+        "url": `${window.location.origin}/item/${item.id}`
+      },
+      "brand": {
+        "@type": "Brand",
+        "name": "ShopmTaani"
+      }
+    };
+
+    const script = document.createElement('script');
+    script.id = 'product-schema';
+    script.type = 'application/ld+json';
+    script.text = JSON.stringify(schema);
+    document.head.appendChild(script);
+
+    return () => {
+      const schemaToRemove = document.getElementById('product-schema');
+      if (schemaToRemove) {
+        schemaToRemove.remove();
+      }
+    };
+  }, [item]);
+
+  // Add breadcrumb schema
+  useEffect(() => {
+    const breadcrumbs = [
+      { name: "Home", url: "https://shoptaani.store/" },
+      { name: item.category || "Listings", url: `https://shoptaani.store/?category=${item.category}` },
+      { name: item.title, url: `${window.location.origin}/item/${item.id}` }
+    ];
+
+    addBreadcrumbSchema(breadcrumbs);
+
+    return () => {
+      removeBreadcrumbSchema();
+    };
+  }, [item]);
 
   const handleShareItem = () => {
     const text = "Check out " + item.title + " for " + fmt(item.price) + " on ShopmTaani!";

@@ -6,14 +6,13 @@ import { getEmoji } from "../../lib/emoji.js";
 import { getOutOfStock, setOutOfStock as saveOutOfStock, getViews, getVisitedStores, getWhatsAppClicks, setWhatsAppClicks } from "../../lib/storage.js";
 import { SkeletonCard } from "../ui/SkeletonCard.jsx";
 
-export function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore, onSignOut, onEditProfile }) {
+export function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore, onSignOut }) {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(null);
   const [outOfStock, setOutOfStock] = useState({});
   const [activeTab, setActiveTab] = useState("overview");
   const [showSettings, setShowSettings] = useState(false);
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -122,44 +121,42 @@ export function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore, o
   return (
     <div style={{ fontFamily: "'Outfit',sans-serif" }}>
       <div style={{
-        background: "linear-gradient(135deg,#1a2744,#2d3f5f)", borderRadius: 20,
-        padding: "20px 18px", marginBottom: 16,
-        boxShadow: "0 20px 40px rgba(26,39,68,0.25)",
-        position: "relative", overflow: "hidden"
+        background: "linear-gradient(135deg,#1a2744,#2d3f5f)", borderRadius: 18,
+        padding: "18px 16px 14px", marginBottom: 14,
+        boxShadow: "0 18px 36px rgba(26,39,68,0.22)"
       }}>
-        <div style={{
-          position: "absolute", top: -50, right: -50, width: 150, height: 150,
-          background: "radial-gradient(circle, rgba(249,115,22,0.15) 0%, transparent 70%)",
-          borderRadius: "50%"
-        }}></div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 14, position: "relative", zIndex: 1 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{
-            width: 62, height: 62, borderRadius: "50%",
+            width: 54, height: 54, borderRadius: "50%",
             background: "linear-gradient(135deg, #F97316, #FB923C)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            color: "#fff", fontWeight: 800, fontSize: "1.5rem", flexShrink: 0,
-            boxShadow: "0 8px 20px rgba(249,115,22,0.35)", border: "3px solid rgba(255,255,255,0.2)"
+            color: "#fff", fontWeight: 800, fontSize: "1.3rem", flexShrink: 0
           }}>{user?.name?.[0] || "U"}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 800, color: "#fff", fontSize: "1.1rem", marginBottom: 3 }}>{user?.name}</div>
-            <div style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.78rem", marginBottom: 8 }}>{user?.email}</div>
-            <div style={{
-              display: "inline-flex", alignItems: "center", gap: 6,
-              background: "rgba(34,197,94,0.18)", border: "1px solid rgba(34,197,94,0.3)",
-              color: "#A7F3D0", borderRadius: 999, fontSize: "0.65rem", fontWeight: 800,
-              padding: "4px 10px"
-            }}>
-              <span style={{ fontSize: "0.7rem" }}>{listings.length ? "●" : "○"}</span>
-              {listings.length ? "Store Active" : "Setup Profile"}
-            </div>
+            <div style={{ fontWeight: 800, color: "#fff", fontSize: "1rem", marginBottom: 2 }}>{user?.name}</div>
+            <div style={{ color: "rgba(255,255,255,0.75)", fontSize: "0.7rem" }}>{user?.email}</div>
           </div>
           <button onClick={() => setShowSettings(!showSettings)} style={{
-            background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.25)",
-            borderRadius: 12, padding: "10px 14px", cursor: "pointer", color: "#fff",
-            fontSize: "1.1rem", fontWeight: 700, transition: "all 0.2s",
-            fontFamily: "'Outfit',sans-serif"
+            background: "rgba(249, 115, 22, 0.18)", border: "1px solid rgba(249, 115, 22, 0.32)",
+            borderRadius: 10, padding: "8px 10px", cursor: "pointer", color: "#F97316",
+            fontSize: "1rem", transition: "all 0.2s"
           }}>⚙️</button>
+        </div>
+
+        <div style={{
+          display: "flex", alignItems: "center", justifyContent: "space-between",
+          gap: 8, marginTop: 14, background: "rgba(255,255,255,0.06)", borderRadius: 12,
+          padding: "10px 12px"
+        }}>
+          <div>
+            <div style={{ fontSize: "0.62rem", color: "rgba(255,255,255,0.72)", marginBottom: 4 }}>Store status</div>
+            <div style={{ color: "#fff", fontWeight: 800, fontSize: "0.82rem" }}>{listings.length ? "Live and ready" : "Fresh profile"}</div>
+          </div>
+          <div style={{
+            background: "rgba(34,197,94,0.16)", border: "1px solid rgba(34,197,94,0.3)",
+            color: "#A7F3D0", borderRadius: 999, fontSize: "0.62rem", fontWeight: 800,
+            padding: "6px 8px"
+          }}>{listings.length ? "Active" : "Idle"}</div>
         </div>
       </div>
 
@@ -169,27 +166,20 @@ export function SellerDashboard({ user, toast, onEdit, onDelete, onShareStore, o
           display: "flex", alignItems: "center", justifyContent: "center"
         }} onClick={() => setShowSettings(false)}>
           <div onClick={(e) => e.stopPropagation()} style={{
-            background: "var(--card)", borderRadius: 18, padding: "24px",
-            width: "90%", maxWidth: 340
+            background: "var(--card)", borderRadius: 16, padding: "24px",
+            width: "90%", maxWidth: 320
           }}>
-            <div style={{ fontWeight: 800, color: "var(--txt)", fontSize: "1.2rem", marginBottom: 20, fontFamily: "'Outfit',sans-serif" }}>Settings</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <button onClick={() => { setShowSettings(false); onEditProfile(); }} style={{
-                width: "100%", background: "var(--bg)", color: "var(--txt)", border: "1px solid var(--border)",
-                borderRadius: 12, padding: "14px", fontFamily: "'Outfit',sans-serif", fontWeight: 700,
-                cursor: "pointer", display: "flex", alignItems: "center", gap: 10, fontSize: "0.95rem"
-              }}>✏️ Edit Profile</button>
-              <button onClick={onSignOut} style={{
-                width: "100%", background: "#F97316", color: "#fff", border: "none",
-                borderRadius: 12, padding: "14px", fontFamily: "'Outfit',sans-serif", fontWeight: 700,
-                cursor: "pointer", display: "flex", alignItems: "center", gap: 10, fontSize: "0.95rem"
-              }}>🚪 Sign Out</button>
-              <button onClick={() => setShowSettings(false)} style={{
-                width: "100%", background: "transparent", color: "var(--sub)", border: "none",
-                borderRadius: 12, padding: "12px", fontFamily: "'Outfit',sans-serif", fontWeight: 700,
-                cursor: "pointer", fontSize: "0.9rem"
-              }}>Cancel</button>
-            </div>
+            <div style={{ fontWeight: 700, color: "var(--txt)", fontSize: "1.1rem", marginBottom: 16 }}>Settings</div>
+            <button onClick={onSignOut} style={{
+              width: "100%", background: "#F97316", color: "#fff", border: "none",
+              borderRadius: 12, padding: "14px", fontFamily: "'Outfit',sans-serif", fontWeight: 700,
+              cursor: "pointer", marginBottom: 12
+            }}>Sign Out</button>
+            <button onClick={() => setShowSettings(false)} style={{
+              width: "100%", background: "var(--bg)", color: "var(--txt)", border: "1px solid var(--border)",
+              borderRadius: 12, padding: "14px", fontFamily: "'Outfit',sans-serif", fontWeight: 700,
+              cursor: "pointer"
+            }}>Cancel</button>
           </div>
         </div>
       )}

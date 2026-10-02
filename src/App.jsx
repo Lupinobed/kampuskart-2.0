@@ -6,6 +6,7 @@ import { fmt } from "./lib/format.js";
 import { getEmoji } from "./lib/emoji.js";
 import { getStoreIdFromURL, setStoreURL, getShareableStoreLink } from "./lib/storeUrl.js";
 import { safeLocalStorage, getOutOfStock, setOutOfStock, getViews, setViews, getVisitedStores, setVisitedStores } from "./lib/storage.js";
+import { addBreadcrumbSchema, removeBreadcrumbSchema } from "./lib/seo.js";
 import { QRModal } from "./components/ui/QRModal.jsx";
 import { Splash } from "./components/ui/Splash.jsx";
 import { SkeletonCard } from "./components/ui/SkeletonCard.jsx";
@@ -107,6 +108,46 @@ export default function ShopmTaani() {
     const storeId = getStoreIdFromURL();
     if (storeId && !splash) setStorePage({ id: storeId, name: "Seller" });
   }, [splash]);
+
+  // Add breadcrumb schema based on current view
+  useEffect(() => {
+    let breadcrumbs = [];
+
+    if (storePage) {
+      breadcrumbs = [
+        { name: "Home", url: "https://shoptaani.store/" },
+        { name: "Stores", url: "https://shoptaani.store/stores" },
+        { name: storePage.name || "Store", url: `https://shoptaani.store/store/${storePage.id}` }
+      ];
+    } else if (navTab === "stores") {
+      breadcrumbs = [
+        { name: "Home", url: "https://shoptaani.store/" },
+        { name: "Stores", url: "https://shoptaani.store/stores" }
+      ];
+    } else if (navTab === "account") {
+      breadcrumbs = [
+        { name: "Home", url: "https://shoptaani.store/" },
+        { name: "Account", url: "https://shoptaani.store/account" }
+      ];
+    } else if (navTab === "wishlist") {
+      breadcrumbs = [
+        { name: "Home", url: "https://shoptaani.store/" },
+        { name: "Wishlist", url: "https://shoptaani.store/wishlist" }
+      ];
+    } else {
+      breadcrumbs = [
+        { name: "Home", url: "https://shoptaani.store/" }
+      ];
+    }
+
+    if (breadcrumbs.length > 0) {
+      addBreadcrumbSchema(breadcrumbs);
+    }
+
+    return () => {
+      removeBreadcrumbSchema();
+    };
+  }, [navTab, storePage]);
 
   const handleBannerInstall = async () => {
     setShowBanner(false);
